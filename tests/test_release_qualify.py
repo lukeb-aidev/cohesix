@@ -236,6 +236,18 @@ def test_extracted_bundle_and_archive_must_match(bundle_fixture) -> None:
         qualify.inspect_bundle(bundle, archive)
 
 
+def test_archive_inspection_can_use_the_checked_source_inventory(
+    bundle_fixture, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bundle, archive = bundle_fixture
+    inventory = json.loads((tmp_path / qualify.RELEASE_INVENTORY).read_text())
+    monkeypatch.setattr(qualify, "ROOT", tmp_path / "unrelated-checkout")
+    assert qualify.inspect_bundle(bundle, archive, inventory=inventory)["version"] == "1.0.0-beta"
+    inventory["release"]["expected_bundle_files"].remove("VERSION.txt")
+    with pytest.raises(ValueError, match="bundle file-set drift"):
+        qualify.inspect_bundle(bundle, archive, inventory=inventory)
+
+
 @pytest.mark.parametrize("change", ["missing", "extra", "wrong-hash"])
 def test_native_provenance_requires_the_exact_public_key_record(
     bundle_fixture, change: str,
@@ -436,11 +448,12 @@ def test_final_gate_rejects_stale_source(release_results, monkeypatch) -> None:
         qualify.verify_release(release_results)
 
 
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
 def test_release_b_requires_exact_both_native_installers(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
 ) -> None:
     """Portable archive receipts cannot silently replace native install proof."""
-    version, commit = "1.2.0", "b" * 40
+    commit = "b" * 40
     inventory = tmp_path / "configs/generated/implementation_surface_inventory.json"
     inventory.parent.mkdir(parents=True)
     inventory.write_text(json.dumps({"release": {"version": version}}))
@@ -492,6 +505,9 @@ def test_release_b_requires_exact_both_native_installers(
         path = directory / "result.json"
         path.write_text(json.dumps(result))
         setattr(args, f"{host}_installer_result", path)
+        if host == "macos":
+            with pytest.raises(ValueError, match="requires linux native installer"):
+                qualify.verify_release(args)
     record = qualify.verify_release(args)
     assert record["checks"] == ["macos", "linux", "pi4",
                                 "macos-installer", "linux-installer"]

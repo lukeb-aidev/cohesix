@@ -151,7 +151,7 @@ def test_stage_refuses_extension_version_drift(tmp_path: Path) -> None:
 
 def test_release_b_app_and_extension_versions_match_selected_candidate() -> None:
     root = Path(__file__).resolve().parents[1]
-    expected = "1.2.0"
+    expected = "1.2.1"
     app = plistlib.loads((root / "packaging/swarmui/Info.plist").read_bytes())
     extension = plistlib.loads((root / (
         "apps/swarmui/native/apple/Sources/SwarmUIIntents/Info.plist"

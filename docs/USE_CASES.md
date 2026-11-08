@@ -1,6 +1,6 @@
 <!-- Copyright 2026 Lukas Bower -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Purpose: Explain practical Cohesix 1.2.0 use cases, community needs, operating skills and proof boundaries. -->
+<!-- Purpose: Explain practical Cohesix use cases, community needs, operating skills and proof boundaries. -->
 <!-- Author: Lukas Bower -->
 # Cohesix Use Cases
 
@@ -20,7 +20,7 @@ ordinary hosts. Cohesix is useful when **the decision to run or change something
 must be smaller, clearer, and easier to audit than the system doing the work**.
 A request being accepted is not proof that its external effect happened.
 
-This guide describes what to do with a **matching Cohesix 1.2.0 installation**:
+This guide describes what to do with a **matching Cohesix installation**:
 useful CUDA jobs, private adapter releases, Mac MLX work and agent clients
 that share one governed job and evidence model. Check the installed version,
 selected profile and [Status](STATUS.md) before citing present availability;

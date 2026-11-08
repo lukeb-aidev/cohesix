@@ -1,9 +1,9 @@
 <!-- Copyright 2026 Lukas Bower -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Purpose: Help Cohesix 1.2.0 readers locate current capabilities, execution boundaries and source-bound evidence. -->
+<!-- Purpose: Help Cohesix readers locate current capabilities, execution boundaries and source-bound evidence. -->
 <!-- Author: Lukas Bower -->
 
-# Cohesix 1.2.0 status
+# Cohesix status
 
 Use this page to find the right workflow and understand what its evidence means.
 The installed bundle's `VERSION.txt`, `RELEASE_NOTES.md` and manifest identify
@@ -27,6 +27,12 @@ Check the installed manifest and profile before using an agent client. Host
 protocol replies and target admission are distinct from independently verified
 native provider outcomes. See [Host API](HOST_API.md) and the
 [Glossary](GLOSSARY.md) for those terms.
+
+## Maintenance release 1.2.1
+
+The maintenance candidate selects seL4 17, the GENET connection teardown
+repair and the updated host dependencies. Its pressure, physical Pi and
+packaged qualification results belong to the 1.2.1 task in the Build Plan.
 
 ## Release B qualification
 

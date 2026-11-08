@@ -3,10 +3,10 @@
 <!-- Purpose: Guide Mac, Linux and Pi 4 users from a verified release to an authenticated console. -->
 <!-- Author: Lukas Bower -->
 
-# Cohesix 1.2.0 quickstart
+# Cohesix 1.2.1 quickstart
 
-Cohesix 1.2.0 is a published release. Download its archives and native host
-packages from the [1.2.0 release page](https://github.com/lukeb-aidev/cohesix/releases/tag/v1.2.0).
+Use the archives and native host packages from the same release. Download
+published versions from [GitHub Releases](https://github.com/lukeb-aidev/cohesix/releases).
 Check the release notes for the supported hosts, targets and qualification
 limits before choosing a download.
 
@@ -16,15 +16,15 @@ This guide gets you from a release archive to an authenticated console, then
 shows how several clients can share one target through the gateway.
 
 After your first connection, use the [use-case guide](USE_CASES.md) to choose a
-1.2.0 workflow. The [host-tool guide](HOST_TOOLS.md) covers the relevant CLI,
+1.2.1 workflow. The [host-tool guide](HOST_TOOLS.md) covers the relevant CLI,
 gateway and evidence commands; [Adoption](ADOPTION.md) describes a separate
 selected signed component-package installation.
 
 ## Choose your download
 
-Use all files from the same release. For **1.2.0**:
+Use all files from the same release. For **1.2.1**:
 
-When upgrading from 1.1.0-beta, extract into new directories and install the
+When upgrading from an earlier release, extract into new directories and install the
 bundled Python wheel there. Keep each host's binaries, QEMU image and generated
 contracts together. Export existing evidence before replacing a target image;
 copying an old policy or generated configuration into the new bundle does not
@@ -33,9 +33,9 @@ own package versions; `VERSION.txt` identifies the overall release.
 
 | You want to… | Download | What it contains |
 | --- | --- | --- |
-| Run QEMU or operate a Pi from an Apple Silicon Mac | `Cohesix-1.2.0-MacOS.tar.gz` | Mac binaries, a Mac QEMU guest, Python wheel and runtime setup |
-| Run QEMU or operate a Pi from Linux ARM64, including Jetson | `Cohesix-1.2.0-linux.tar.gz` | Linux binaries, a Linux QEMU guest, Python wheel and runtime setup |
-| Boot a physical Raspberry Pi 4 | `Cohesix-1.2.0-Pi4.tar.gz` **plus your host's archive above** | A complete SD-card image, image metadata and documentation |
+| Run QEMU or operate a Pi from an Apple Silicon Mac | `Cohesix-1.2.1-MacOS.tar.gz` | Mac binaries, a Mac QEMU guest, Python wheel and runtime setup |
+| Run QEMU or operate a Pi from Linux ARM64, including Jetson | `Cohesix-1.2.1-linux.tar.gz` | Linux binaries, a Linux QEMU guest, Python wheel and runtime setup |
+| Boot a physical Raspberry Pi 4 | `Cohesix-1.2.1-Pi4.tar.gz` **plus your host's archive above** | A complete SD-card image, image metadata and documentation |
 
 ### Native host packages
 
@@ -54,7 +54,7 @@ Confirm this fingerprint through a trusted release announcement before
 using the key to verify a package signature.
 
 On a supported Apple Silicon Mac, install the verified
-`Cohesix-1.2.0-MacOS.pkg` with macOS Installer. Open **SwarmUI** from
+`Cohesix-1.2.1-MacOS.pkg` with macOS Installer. Open **SwarmUI** from
 Applications, Finder, Spotlight or the Dock. The host tools live in
 `/Library/Application Support/Cohesix/bin`; the app resolves them without a
 Terminal `PATH`. The installed `cohesix-uninstall` helper in that directory
@@ -62,8 +62,8 @@ checks the package receipt and owned file hashes before removing package code.
 It leaves user state, credentials, models and evidence in place.
 
 On the JetPack 7.2.1 ARM64 reference host, install the verified
-`cohesix-controller_1.2.0_arm64.deb` with apt. The optional
-`cohesix-swarmui_1.2.0_arm64.deb` adds the GNOME application entry and
+`cohesix-controller_1.2.1_arm64.deb` with apt. The optional
+`cohesix-swarmui_1.2.1_arm64.deb` adds the GNOME application entry and
 desktop dependencies. Open **SwarmUI** from GNOME search or the application
 grid. Headless controller use needs only the controller package; tools are
 under `/usr/lib/cohesix/bin`. `apt remove` or `apt purge` removes package
@@ -99,8 +99,8 @@ one you downloaded; do not paste angle-bracket placeholders literally.
 ```bash
 mkdir -p "$HOME/cohesix-releases"
 cd "$HOME/cohesix-releases"
-tar -xzf "$HOME/Downloads/Cohesix-1.2.0-MacOS.tar.gz"
-cd Cohesix-1.2.0-MacOS
+tar -xzf "$HOME/Downloads/Cohesix-1.2.1-MacOS.tar.gz"
+cd Cohesix-1.2.1-MacOS
 ```
 
 Before running anything, verify **all** manifest entries:
@@ -473,7 +473,7 @@ unset COHSH_AUTH_TOKEN COH_AUTH_TOKEN HIVE_GATEWAY_REQUEST_AUTH_TOKEN
 See [Userland and CLI](USERLAND_AND_CLI.md) for commands,
 [Hardware Bring-up](HARDWARE_BRINGUP.md) for Pi diagnostics, and
 [Host tools](HOST_TOOLS.md) for mounts, GPU bridges, tickets and evidence packs.
-For 1.2.0 CUDA/LoRA, Mac MLX, MCP/A2A and NeMo workflows, start with the
+For 1.2.1 CUDA/LoRA, Mac MLX, MCP/A2A and NeMo workflows, start with the
 [use-case guide](USE_CASES.md) and check your installed profile against
 [current status](STATUS.md).
 

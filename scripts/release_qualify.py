@@ -28,6 +28,8 @@ from release_inputs import evidence, verify_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "cohesix-release-qualification/v1"
+RELEASE_INVENTORY = "configs/generated/implementation_surface_inventory.json"
+NATIVE_INSTALLER_VERSION = re.compile(r"1\.2\.(?:0|[1-9][0-9]*)")
 HOST_CHECKS = ["manifest", "archive", "native-tools", "replay", "python", "tcp", "ui"]
 PI_CHECKS = ["manifest", "archive", "sd-layout", "media-readback", "fresh-boot", "tcp"]
 
@@ -56,11 +58,40 @@ def verify_tested_bytes(bundle: Path, manifest_sha256: str) -> None:
             )
 
 
-def inspect_bundle(bundle: Path, archive: Path) -> dict[str, Any]:
+def read_committed_release_inventory(root: Path, commit: str) -> dict[str, Any]:
+    """Read the bounded compiler inventory attached to a checked source commit."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("release inventory requires an exact source commit")
+    git = ["git", "--no-replace-objects", "-C", str(root), "cat-file"]
+    object_name = f"{commit}:{RELEASE_INVENTORY}"
+    try:
+        size = int(subprocess.check_output([*git, "-s", object_name], timeout=5,
+                                           stderr=subprocess.PIPE))
+        if not 0 < size <= 1024 * 1024:
+            raise ValueError("committed release inventory exceeds its size bound")
+        raw = subprocess.check_output([*git, "blob", object_name], timeout=5,
+                                      stderr=subprocess.PIPE)
+    except subprocess.CalledProcessError as error:
+        raise ValueError("committed release inventory is unavailable") from error
+    if len(raw) != size:
+        raise ValueError("committed release inventory length changed")
+    inventory = json.loads(raw)
+    if (
+        not isinstance(inventory, dict)
+        or inventory.get("schema") != "cohesix-implementation-surface-inventory/v1"
+        or not isinstance(inventory.get("release"), dict)
+        or not isinstance(inventory["release"].get("version"), str)
+    ):
+        raise ValueError("committed release inventory has invalid schema or selection")
+    return inventory
+
+
+def inspect_bundle(
+    bundle: Path, archive: Path, *, inventory: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Compare an extracted archive against the compiler's exact file inventory."""
-    inventory = evidence.read_json(
-        ROOT / "configs/generated/implementation_surface_inventory.json"
-    )
+    if inventory is None:
+        inventory = evidence.read_json(ROOT / RELEASE_INVENTORY)
     release = inventory["release"]
     version = release["version"]
     suffix = bundle.name.removeprefix(f"Cohesix-{version}-")
@@ -513,7 +544,7 @@ def qualify_pi(args: argparse.Namespace, record: dict[str, Any]) -> None:
 
 
 def verify_release(args: argparse.Namespace) -> dict[str, Any]:
-    """Bind portable archives and, for Release B, both native installed packages."""
+    """Bind portable archives and both native installer results for stable 1.2.x."""
     results = []
     qualifications = []
     for kind, path in (
@@ -540,9 +571,7 @@ def verify_release(args: argparse.Namespace) -> dict[str, Any]:
     current = subprocess.check_output(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
     ).strip()
-    inventory = evidence.read_json(
-        ROOT / "configs/generated/implementation_surface_inventory.json"
-    )
+    inventory = evidence.read_json(ROOT / RELEASE_INVENTORY)
     if (
         results[0].get("publication_commit", results[0]["source_commit"]) != current
         or results[0]["version"] != inventory["release"]["version"]
@@ -551,7 +580,8 @@ def verify_release(args: argparse.Namespace) -> dict[str, Any]:
             "qualified release differs from the current selected source/version"
         )
     checks = ["macos", "linux", "pi4"]
-    if results[0]["version"] == "1.2.0":
+    version = results[0]["version"]
+    if NATIVE_INSTALLER_VERSION.fullmatch(version):
         for host, expected_checks in (
             ("macos", ["publisher", "notarization", "receipt",
                        "installed-readback", "app-signature"]),
@@ -560,7 +590,7 @@ def verify_release(args: argparse.Namespace) -> dict[str, Any]:
         ):
             path = getattr(args, f"{host}_installer_result", None)
             if path is None:
-                raise ValueError(f"Release B requires {host} native installer result")
+                raise ValueError(f"Cohesix {version} requires {host} native installer result")
             row = read_result(path, "installer")
             archive = next(result for result in results if result["bundle"].endswith(
                 "-MacOS" if host == "macos" else "-linux"))
@@ -585,7 +615,7 @@ def verify_release(args: argparse.Namespace) -> dict[str, Any]:
     return {
         "kind": "release",
         "checks": checks,
-        "version": results[0]["version"],
+        "version": version,
         "source_commit": results[0]["source_commit"],
         **({"publication_commit": current,
             "publication_sha256": results[0]["publication_sha256"]}

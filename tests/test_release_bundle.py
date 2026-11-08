@@ -85,8 +85,8 @@ def test_release_b_inventory_selects_current_notes_and_excludes_retired_notes() 
         (ROOT / "configs/implementation_surfaces.toml").read_text()
     )
     release = inventory["release"]
-    assert release["version"] == "1.2.0"
-    assert "releases/RELEASE_NOTES-1.2.0.md" in release["support_files"]
+    assert release["version"] == "1.2.1"
+    assert "releases/RELEASE_NOTES-1.2.1.md" in release["support_files"]
     assert "releases/cohesix-debian-publisher-2026.asc" in release["public_documents"]
     assert "releases/RELEASE_NOTES-1.1.0-beta.md" not in release["support_files"]
     assert "releases/RELEASE_NOTES-1.0.0-beta.md" not in release["support_files"]
@@ -105,7 +105,7 @@ def test_release_b_inventory_selects_current_notes_and_excludes_retired_notes() 
         row for row in inventory["tracked_rules"]
         if row["id"] == "release-current-notes"
     )
-    assert current["exact"] == "releases/RELEASE_NOTES-1.2.0.md"
+    assert current["exact"] == "releases/RELEASE_NOTES-1.2.1.md"
 
 
 def test_publication_accepts_current_release_docs_and_refuses_historical_edits(
@@ -430,12 +430,13 @@ def test_release_manifest_selects_hash_bound_python_wheel_and_contracts() -> Non
     assert "tools/cohesix-py/cohesix/worker.py" in release["python_artifacts"]
     assert "tests/fixtures/cas/max_chunks_v1.txt" in release["cas_fixtures"]
     assert "cas/max_chunks_v1.txt.sha256" in release["generated_bundle_files"]
+    version = release["version"]
     assert (
-        "python/dist/cohesix-1.2.0-py3-none-any.whl"
+        f"python/dist/cohesix-{version}-py3-none-any.whl"
         in release["generated_bundle_files"]
     )
     assert (
-        "nemo/dist/cohesix_nemo_kit-1.2.0-py3-none-any.whl"
+        f"nemo/dist/cohesix_nemo_kit-{version}-py3-none-any.whl"
         in release["generated_bundle_files"]
     )
     assert "nemo/nemo-distribution.json" in release["generated_bundle_files"]

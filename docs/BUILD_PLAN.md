@@ -14101,6 +14101,34 @@ approves the assembled artifact hashes before public promotion. After the tag,
 the PyPI workflow publishes and verifies the 1.2.0 SDK wheel and source
 distribution; record that result separately from release acceptance.
 
+### Maintenance release 1.2.1
+
+**Status:** In Progress. Candidate qualification and publication are open.
+
+```text
+Title/ID: m28g-release-1.2.1-qualification
+Milestone: 28g / Installation, Integrated User Qualification and Release B / m28g-release-1.2.1-qualification
+Goal: Qualify and publish the seL4 17, GENET and host maintenance updates as Cohesix 1.2.1.
+Inputs: v1.2.0 release evidence, m26d1-sel4-17-pi-network, m26e-direct-genet-command-wait-teardown, retained candidate pressure and GENET results, selected native profiles and release inventory.
+Changes:
+  - Release inventory, package metadata and workflows — select the 1.2.1 candidate and keep the original 1.2.0 evidence at its own identity.
+  - Release factory, NeMo installer and qualifier — select the verified candidate wheel and enforce the existing native installer checks for the maintenance release.
+  - Candidate records and release notes — bind the selected changes, proof limits, current Stage 05 decisions and qualified artifact hashes to the reviewed candidate.
+Commands: scripts/check-generated.sh, focused release/installer/package tests, scripts/ci/test_plan_run.sh, scripts/m26e_qemu_pressure.sh, scripts/release_bundle.sh and scripts/release_qualify.py as selected by TEST_PLAN.
+Checks: Canonical medium and high pressure and matched wired performance, staged Mac/Linux and physical Pi evidence, passing Stage 05, independent technical review, exact archive and native installer readback, and the named release owner's approval of the assembled release before promotion.
+Deliverables: 1.2.1 native and portable distributions, evidence and notes, new annotated tag and verified GitHub Latest publication. AI assistance is recorded with the affected tests and evidence.
+
+Title/ID: m28g-1.2.1-kvm-fault-preflight
+Milestone: 28g / m28g-release-1.2.1-qualification / m28g-1.2.1-kvm-fault-preflight. Discovery in 1.2.1 candidate qualification, restoring m28g-kvm-pressure-runner-portability and M26e Conditional B2 on the selected candidate.
+Goal: Determine whether avoiding a debugger breakpoint instruction restores repeatable native Standard fault proof during an admitted Worker Call on Jetson KVM.
+Inputs: Both retained canonical candidate failures, accepted 1.2.0 KVM pressure evidence, scripts/worker_task_evidence.py and the selected Worker images and fault registries.
+Changes:
+  - Worker evidence tooling and focused tests — use an unmapped instruction address at the validated during-IPC stop, preserve the separate timeout injection and require the same target lifecycle and fault proofs.
+Commands: Focused Worker evidence tests and canonical scripts/m26e_qemu_pressure.sh on fresh selected Jetson KVM boots.
+Checks: Same-generation READY, admitted Call, native Standard fault and terminal teardown for each role. Separate Timeout, recreation and receipt proofs retain their requirements. Preserve failed attempts and prove medium and high with unchanged workload settings before using the results for release qualification.
+Deliverables: Narrow proof-tool candidate, retained attempted runs and exact-source target results. No kernel or scheduling-policy change.
+```
+
 ## Deferred milestones — preserved designs, separate activation <a id="deferred-milestones"></a>
 
 Milestones 29–43 retain the other ideas in this single build plan. None is a

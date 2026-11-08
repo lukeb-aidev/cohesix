@@ -35,7 +35,10 @@ from provider_matrix import require
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from release_qualify import inspect_bundle, read_result  # noqa: E402
+from release_qualify import (  # noqa: E402
+    NATIVE_INSTALLER_VERSION, inspect_bundle, read_committed_release_inventory,
+    read_result,
+)
 
 SCHEMA = "cohesix-m28g-integration-reference/v1"
 MODES = {
@@ -398,8 +401,13 @@ def run_live(case: str, reference: Path, host_profile: str, state_dir: Path) -> 
                                       text=True, timeout=5).strip()
     require(current == config["source_commit"], "M28g source changed")
     suffix = "MacOS" if host_profile == "mac-apple-m4-macos27" else "linux"
-    require(bundle.name == f"Cohesix-1.2.0-{suffix}", "M28g selected host bundle")
-    bundle_record = inspect_bundle(bundle, bundle.with_name(bundle.name + ".tar.gz"))
+    inventory = read_committed_release_inventory(root, current)
+    version = inventory["release"]["version"]
+    require(NATIVE_INSTALLER_VERSION.fullmatch(version) is not None
+            and bundle.name == f"Cohesix-{version}-{suffix}", "M28g selected host bundle")
+    bundle_record = inspect_bundle(
+        bundle, bundle.with_name(bundle.name + ".tar.gz"), inventory=inventory,
+    )
     require(bundle_record["source_commit"] == current
             and sha(gateway) == config["gateway_sha256"]
             == sha(bundle / "bin/hive-gateway"),

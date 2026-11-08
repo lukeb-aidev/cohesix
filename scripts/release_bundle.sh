@@ -463,9 +463,32 @@ validate_release_inventory_inputs() {
     validate_python_package_inputs "$LINUX_PYTHON_PACKAGE_MANIFEST" \
       "${LINUX_OUT_DIR}/release-configs/configs/generated"
   fi
-  python3 "${ROOT_DIR}/scripts/install/build_nemo_kit.py" \
+  local nemo_verification
+  nemo_verification="$(python3 "${ROOT_DIR}/scripts/install/build_nemo_kit.py" \
     --repo "$ROOT_DIR" --inventory "$inventory" \
-    --verify-dir "$NEMO_WHEEL_DIR"
+    --verify-dir "$NEMO_WHEEL_DIR")"
+  NEMO_RELEASE_WHEEL="$(python3 - "$inventory" "$nemo_verification" <<'PY'
+import json
+from pathlib import Path, PurePosixPath
+import sys
+
+inventory = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+verification = json.loads(sys.argv[2])
+wheel = verification.get("wheel")
+destinations = [
+    path for path in inventory["release"]["generated_bundle_files"]
+    if path.startswith("nemo/dist/") and path.endswith(".whl")
+]
+if (
+    verification.get("result") != "PASS"
+    or not isinstance(wheel, str)
+    or PurePosixPath(wheel).name != wheel
+    or destinations != [f"nemo/dist/{wheel}"]
+):
+    raise SystemExit("verified NeMo wheel does not match the compiler inventory")
+print(wheel)
+PY
+)"
 
   INVENTORY_PATH="$inventory" \
   ROOT_DIR="$ROOT_DIR" \
@@ -1024,8 +1047,7 @@ bundle_release() {
   cp -p "$package_manifest" \
     "${bundle_dir}/python/m26e-python-package.json"
   mkdir -p "${bundle_dir}/nemo/dist"
-  cp -p "${NEMO_WHEEL_DIR}/cohesix_nemo_kit-1.2.0-py3-none-any.whl" \
-    "${bundle_dir}/nemo/dist/cohesix_nemo_kit-1.2.0-py3-none-any.whl"
+  cp -p "${NEMO_WHEEL_DIR}/${NEMO_RELEASE_WHEEL}" "${bundle_dir}/nemo/dist/"
   cp -p "${NEMO_WHEEL_DIR}/nemo-distribution.json" \
     "${bundle_dir}/nemo/nemo-distribution.json"
 

@@ -19,7 +19,9 @@ from provider_matrix import require
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from release_qualify import read_result  # noqa: E402
+from release_qualify import (  # noqa: E402
+    NATIVE_INSTALLER_VERSION, read_committed_release_inventory, read_result,
+)
 
 SCHEMA = "cohesix-m28g-adoption-reference/v1"
 WALKTHROUGH_SCHEMA = "cohesix-m28g-adoption-walkthrough/v2"
@@ -227,8 +229,11 @@ def run_live(case: str, reference: Path, host_profile: str, state_dir: Path) -> 
     current = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
                                       text=True, timeout=5).strip()
     require(current == config["source_commit"], "M28g source changed")
+    version = read_committed_release_inventory(root, current)["release"]["version"]
+    require(NATIVE_INSTALLER_VERSION.fullmatch(version) is not None,
+            "M28g source does not select a stable 1.2.x release")
     release = read_result(paths["release_result"], "release")
-    require(release["version"] == "1.2.0"
+    require(release["version"] == version
             and release["source_commit"] == current
             and set(release["checks"]) == {"macos", "linux", "pi4",
                                            "macos-installer", "linux-installer"},
@@ -238,7 +243,7 @@ def run_live(case: str, reference: Path, host_profile: str, state_dir: Path) -> 
         result = read_result(paths[f"{host}_installer_result"], "installer")
         qualified = next((row for row in release["qualifications"]
                           if row["kind"] == f"{host}-installer"), None)
-        require(result["host"] == host and result["version"] == "1.2.0"
+        require(result["host"] == host and result["version"] == version
                 and result["source_commit"] == current
                 and result["claim"] == "native-installer-publisher-and-installed-readback"
                 and qualified is not None

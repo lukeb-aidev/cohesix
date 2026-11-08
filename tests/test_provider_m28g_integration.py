@@ -128,6 +128,67 @@ def test_target_binding_preserves_distinct_kvm_and_physical_pi_proof(
         integration.target_binding(pi, SOURCE, "mac-apple-m4-macos27")
 
 
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
+def test_integration_preflight_inspects_bundle_against_checked_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
+) -> None:
+    source_root = tmp_path / "selected-source"
+    bundle = tmp_path / f"Cohesix-{version}-linux"
+    gateway = bundle / "bin/hive-gateway"
+    gateway.parent.mkdir(parents=True)
+    gateway.write_bytes(b"selected fixture gateway")
+    ledger, scopes = (tmp_path / name for name in ("ledger.json", "scopes.json"))
+    for path in (ledger, scopes):
+        path.write_text("{}")
+    config = {
+        "schema": integration.SCHEMA, "source_root": str(source_root),
+        "source_commit": SOURCE, "host_bundle": str(bundle),
+        "gateway_binary": str(gateway), "gateway_sha256": integration.sha(gateway),
+        "target_host": "127.0.0.1", "target_port": 31337,
+        "target_profile": "qemu-smp-production", "target_kind": "qemu",
+        "target_qemu_pid": 123, "target_proof": None,
+        "target_image_sha256": "c" * 64, "target_manifest_sha256": "d" * 64,
+        "queen_auth_ref": "env:FIXTURE_QUEEN", "request_auth_ref": "env:FIXTURE_REQUEST",
+        "delegated_ticket_ref": "env:FIXTURE_DELEGATED", "gateway_ticket_ref": "env:FIXTURE_GATEWAY",
+        "delegation_key_ref": "env:FIXTURE_DELEGATION",
+        "standing_ledger": str(ledger), "standing_scopes": str(scopes),
+        "current_path": integration.current_path_for(TICKET_BINDING),
+        "current_sha256": "e" * 64, "admission_id": ADMISSION,
+        "result_sha256": RESULT, "evidence": {},
+    }
+    selected = {"release": {"version": version, "expected_bundle_files": ["bin/hive-gateway"]}}
+
+    def inventory(root: Path, commit: str) -> dict:
+        assert root == source_root and commit == SOURCE
+        return selected
+
+    def inspect(path: Path, archive: Path, *, inventory: dict) -> dict:
+        assert path == bundle and archive == bundle.with_name(bundle.name + ".tar.gz")
+        assert inventory is selected
+        return {"source_commit": SOURCE}
+
+    def stop_before_live_target(*_args: object) -> None:
+        raise RuntimeError("offline preflight complete")
+
+    monkeypatch.setattr(integration, "document", lambda *_args: config)
+    monkeypatch.setattr(integration.subprocess, "check_output", lambda *_args, **_kwargs: SOURCE)
+    monkeypatch.setattr(integration, "read_committed_release_inventory", inventory)
+    monkeypatch.setattr(integration, "inspect_bundle", inspect)
+    monkeypatch.setattr(integration, "target_binding", stop_before_live_target)
+    args = ("m28g-integration-live", tmp_path / "reference.json",
+            "jetson-orin-nano-jp7", tmp_path / "result")
+    with pytest.raises(RuntimeError, match="offline preflight complete"):
+        integration.run_live(*args)
+    config["gateway_sha256"] = "f" * 64
+    with pytest.raises(ValueError, match="installed gateway differs"):
+        integration.run_live(*args)
+    stale = "1.2.1" if version == "1.2.0" else "1.2.0"
+    config["host_bundle"] = str(tmp_path / f"Cohesix-{stale}-linux")
+    with pytest.raises(ValueError, match="selected host bundle"):
+        integration.run_live(*args)
+    assert not (tmp_path / "result").exists()
+
+
 def test_shared_result_and_frozen_latency_require_raw_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

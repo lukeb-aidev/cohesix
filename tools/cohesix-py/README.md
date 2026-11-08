@@ -19,19 +19,18 @@ venv or pass gateway credentials to the CUDA executor.
 
 ## Install
 
-For the 1.2.0 candidate, use the wheel inside the matching Mac or Linux host
-bundle with Python 3.11 or later. After the approved release publishes to
-PyPI, the matching standalone Python client can be installed with:
+Use the 1.2.1 wheel from the matching Mac or Linux host bundle with Python
+3.11 or later. Once the 1.2.1 client is available on PyPI, install it with:
 
 ```bash
-python3 -m pip install 'cohesix==1.2.0'
+python3 -m pip install 'cohesix==1.2.1'
 ```
 
 For optional host integration adapters or PEFT/LoRA helper package probes:
 
 ```bash
-python3 -m pip install 'cohesix[integrations]==1.2.0'
-python3 -m pip install 'cohesix[ml]==1.2.0'
+python3 -m pip install 'cohesix[integrations]==1.2.1'
+python3 -m pip install 'cohesix[ml]==1.2.1'
 ```
 
 These install the Python client, not the matching native Cohesix host tools,
@@ -50,7 +49,7 @@ subsequent requests from reviewed provenance. Preparation is not execution evide
 operation/request identity and uncertain or failed states; only CLI `verify`
 can set `requested_outcome_verified=True`. See
 [Python support](../../docs/PYTHON_SUPPORT.md) for the complete example.
-Use the 1.2.0 wheel for the matching selected client contracts; older
+Use the wheel from your release for the matching client contracts; older
 published wheels may not contain this client.
 
 The 1.2.0 client also provides `cohesix.vmlx_compat.VmlxClient`

@@ -7,9 +7,11 @@ Copyright 2026 Lukas Bower
 
 from __future__ import annotations
 
-import json
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
+import platform
 import sys
 from types import SimpleNamespace
 
@@ -123,8 +125,6 @@ def test_recovery_keeps_original_admission_and_native_state() -> None:
 
 def test_installer_hashes_bounded_regular_artifacts(tmp_path: Path) -> None:
     """Refuse mutable links and oversized wheel or lock inputs before installation."""
-    assert installer.WHEEL.fullmatch("cohesix_nemo_kit-1.2.0-py3-none-any.whl")
-    assert not installer.WHEEL.fullmatch("cohesix_nemo_kit-0.1.0-py3-none-any.whl")
     artifact = tmp_path / "artifact.whl"
     artifact.write_bytes(b"candidate")
     assert installer.bounded_sha256(artifact, 9) == (
@@ -136,6 +136,45 @@ def test_installer_hashes_bounded_regular_artifacts(tmp_path: Path) -> None:
     link.symlink_to(artifact)
     with pytest.raises(ValueError):
         installer.bounded_sha256(link, 9)
+
+
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
+def test_installer_selects_and_reports_verified_wheel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
+) -> None:
+    """Keep both maintenance wheels selectable without weakening digest checks."""
+    wheel = tmp_path / f"cohesix_nemo_kit-{version}-py3-none-any.whl"
+    wheel.write_bytes(b"selected wheel fixture")
+    lock = tmp_path / "requirements.lock"
+    lock.write_bytes(b"selected lock fixture")
+    wheel_sha = hashlib.sha256(wheel.read_bytes()).hexdigest()
+    lock_sha = hashlib.sha256(lock.read_bytes()).hexdigest()
+    commands = []
+    monkeypatch.setattr(installer.sys, "platform", "linux")
+    monkeypatch.setattr(platform, "machine", lambda: "aarch64")
+    monkeypatch.setattr(
+        installer.subprocess, "run", lambda command, **_: commands.append(command),
+    )
+    venv = tmp_path / "venv"
+
+    with pytest.raises(ValueError, match="wheel SHA-256 mismatch"):
+        installer.install(venv, wheel, "0" * 64, lock, lock_sha)
+    assert commands == []
+    assert installer.install(venv, wheel, wheel_sha, lock, lock_sha) == version
+    assert [
+        str(venv / "bin/python"), "-m", "pip", "install", "--no-deps", str(wheel),
+    ] in commands
+
+
+@pytest.mark.parametrize("version", ["0.1.0", "1.2.01", "1.2.1rc1"])
+def test_installer_refuses_an_unselected_wheel_version(
+    tmp_path: Path, version: str,
+) -> None:
+    """Reject other release lines and noncanonical stable patch versions."""
+    wheel = tmp_path / f"cohesix_nemo_kit-{version}-py3-none-any.whl"
+    wheel.write_bytes(b"wheel fixture")
+    with pytest.raises(ValueError, match="wheel path, version or SHA-256 is invalid"):
+        installer.install(tmp_path / "venv", wheel, "0" * 64, tmp_path / "lock", "0" * 64)
 
 
 def test_cli_suppresses_native_exception_detail(tmp_path: Path,

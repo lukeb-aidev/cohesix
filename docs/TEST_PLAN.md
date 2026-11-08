@@ -3541,7 +3541,7 @@ on Mac and the selected Linux ARM64 builder and assemble candidates under
 `releases/`. The catalogued `release.bundle-validation` action is the strict
 exact-archive verifier when the three installation records name the distributed
 archives.
-For 1.2.0, use `release.bundle-validation-b` with both native installer
+For 1.2.0 and 1.2.1, use `release.bundle-validation-b` with both native installer
 readback results as well. The archive verifier rejects Release B when either
 installer result is absent or names different source, archive or package bytes.
 This still leaves the separate GUI, lifecycle, live journey, pressure,
@@ -3588,8 +3588,8 @@ On Mac, and then independently on Linux using the `-linux` paths:
 
 ```bash
 python3 scripts/release_qualify.py host \
-  --bundle <clean-extraction>/Cohesix-1.2.0-MacOS \
-  --archive <clean-extraction>/Cohesix-1.2.0-MacOS.tar.gz \
+  --bundle <clean-extraction>/Cohesix-1.2.1-MacOS \
+  --archive <clean-extraction>/Cohesix-1.2.1-MacOS.tar.gz \
   --port 31337 --output <fresh-evidence>/macos/result.json
 ```
 

@@ -5,7 +5,7 @@
 # Install and run an approved CUDA or LoRA workflow
 
 This guide is for the selected signed **component-package** workflow below.
-For a general Cohesix 1.2.0 host bundle and first target connection, start
+For a general Cohesix host bundle and first target connection, start
 with the [Quickstart](QUICKSTART.md); use the exact package and trust profile
 named by this guide only when you have that component deployment.
 

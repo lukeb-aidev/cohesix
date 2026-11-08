@@ -22,7 +22,7 @@ understand where a build result came from.
 | `scripts/`, `toolchain/`, `packaging/` | Maintained build, test, provider, setup and packaging entry points. |
 | `resources/`, `demo/`, `tests/` | API/resources, labelled examples and integration tests. A demo result has its own proof scope. |
 | `seL4/` | Selected prebuilt kernel artifacts; upstream seL4 source is external. Match each artifact to its target profile. |
-| `releases/` | Retained distribution trees and archive history. Use the [1.2.0 quickstart](QUICKSTART.md) for current archive names and verify each downloaded bundle's `VERSION.txt` and hashes. Older beta trees keep their original names. |
+| `releases/` | Retained distribution trees and archive history. Use the [Quickstart](QUICKSTART.md) for current archive names and verify each downloaded bundle's `VERSION.txt` and hashes. Older beta trees keep their original names. |
 | `out/` | Ignored local builds, staging, run logs and scratch reports; it is not a published evidence store by itself. |
 
 The root [AGENTS.md](../AGENTS.md) defines repo-wide invariants.

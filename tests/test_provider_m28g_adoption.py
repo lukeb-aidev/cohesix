@@ -132,11 +132,25 @@ def test_owner_manual_attestation_keeps_measurements_unclaimed() -> None:
             adoption.validate_manual_attestation(altered, SOURCE, PACKAGES)
 
 
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
 def test_aggregate_binds_release_and_both_installer_results(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
 ) -> None:
-    source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
-                                     text=True).strip()
+    root = tmp_path / "qualified-source"
+    inventory = root / "configs/generated/implementation_surface_inventory.json"
+    inventory.parent.mkdir(parents=True)
+    selected = {"schema": "cohesix-implementation-surface-inventory/v1",
+                "release": {"version": version}}
+    inventory.write_text(json.dumps(selected))
+    git = ["git", "-C", str(root), "-c", "core.hooksPath=/dev/null",
+           "-c", "user.name=Test", "-c", "user.email=test@example.com",
+           "-c", "commit.gpgsign=false"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "."], check=True)
+    subprocess.run([*git, "commit", "-qm", "Select fixture release"], check=True)
+    source = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+    other_version = "1.2.1" if version == "1.2.0" else "1.2.0"
+    inventory.write_text(json.dumps({**selected, "release": {"version": other_version}}))
     install_files = {}
     for host in ("macos", "linux"):
         path = tmp_path / f"{host}-installer.json"
@@ -150,16 +164,18 @@ def test_aggregate_binds_release_and_both_installer_results(
     walk_path.write_text(json.dumps(packet))
     reference = tmp_path / "reference.json"
     reference.write_text(json.dumps({
-        "schema": adoption.SCHEMA, "source_root": str(ROOT),
+        "schema": adoption.SCHEMA, "source_root": str(root),
         "source_commit": source, "release_result": str(release_path),
         "macos_installer_result": str(install_files["macos"]),
         "linux_installer_result": str(install_files["linux"]),
         "walkthrough": str(walk_path),
     }))
 
+    versions = dict.fromkeys(("release", "macos", "linux"), version)
+
     def result(path: Path, kind: str) -> dict[str, object]:
         if kind == "release":
-            return {"version": "1.2.0", "source_commit": source,
+            return {"version": versions["release"], "source_commit": source,
                     "checks": ["macos", "linux", "pi4", "macos-installer",
                                "linux-installer"],
                     "qualifications": [{"kind": f"{host}-installer",
@@ -167,7 +183,7 @@ def test_aggregate_binds_release_and_both_installer_results(
                                             install_files[host].read_bytes()).hexdigest()}
                                        for host in ("macos", "linux")], }
         host = path.name.removesuffix("-installer.json")
-        return {"host": host, "version": "1.2.0", "source_commit": source,
+        return {"host": host, "version": versions[host], "source_commit": source,
                 "claim": "native-installer-publisher-and-installed-readback",
                 "packages": [{"sha256": digest} for digest in sorted(PACKAGES[host])]}
 
@@ -176,7 +192,18 @@ def test_aggregate_binds_release_and_both_installer_results(
                              "mac-apple-m4-macos27", tmp_path / "result") == 0
     summary = json.loads((tmp_path / "result/summary.json").read_text())
     assert summary["result"] == "PASS"
+    assert summary["version"] == version
     assert summary["native_outcome_reverified"] is False
+    for kind, error in (("release", "exact assembled release result"),
+                        ("macos", "macos installed package receipt"),
+                        ("linux", "linux installed package receipt")):
+        versions[kind] = other_version
+        rejected = tmp_path / f"wrong-{kind}-version"
+        with pytest.raises(ValueError, match=error):
+            adoption.run_live("m28g-adoption-live", reference,
+                              "mac-apple-m4-macos27", rejected)
+        assert not rejected.exists()
+        versions[kind] = version
     packet = {
         "schema": adoption.MANUAL_SCHEMA, "source_commit": source,
         "evaluator": {"kind": "person", "id": "Lukas Bower",

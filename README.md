@@ -178,10 +178,10 @@ verify that client's actual transport, private authentication and per-user
 identity before claiming a useful Cohesix operation.
 [AGENTS.md](AGENTS.md) remains the separate contributor charter.
 
-## Latest release: Cohesix 1.2.0
+## Latest release
 
-Cohesix 1.2.0 is the latest published release. Start with the
-[1.2.0 Quickstart](docs/QUICKSTART.md) for a Mac or Linux
+Download the [latest published release](https://github.com/lukeb-aidev/cohesix/releases/latest)
+and start with its bundled Quickstart for a Mac or Linux
 host and a QEMU or Raspberry Pi 4 target. The [use-case guide](docs/USE_CASES.md)
 shows where native CUDA, private adapter release, Mac MLX and agent clients fit;
 the [status page](docs/STATUS.md) explains the selected profiles and evidence
@@ -225,7 +225,7 @@ running them.
 
 ### Run a release bundle
 
-Choose the matching Cohesix 1.2.0 Mac or Linux ARM64 archive from
+Choose the matching Mac or Linux ARM64 archive from
 [published releases](https://github.com/lukeb-aidev/cohesix/releases)
 and follow its bundled `QUICKSTART.md` and release notes.
 After extraction, verify its
@@ -251,7 +251,7 @@ QEMU flow is:
    unset COHSH_AUTH_TOKEN
    ```
 
-The `Cohesix-1.2.0-Pi4.tar.gz` archive contains the SD image and
+The Pi 4 archive contains the SD image and
 documentation; it requires the matching host archive for CLI, Python, and
 SwarmUI tools. See the current
 [Quickstart](docs/QUICKSTART.md) for the three-bundle installation workflow.

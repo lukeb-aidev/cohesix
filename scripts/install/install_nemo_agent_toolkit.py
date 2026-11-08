@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 
-WHEEL = re.compile(r"cohesix_nemo_kit-1\.2\.0-py3-none-any\.whl\Z")
+WHEEL = re.compile(r"cohesix_nemo_kit-(1\.2\.(?:0|[1-9][0-9]*))-py3-none-any\.whl")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 
 
@@ -32,12 +32,13 @@ def bounded_sha256(path: Path, maximum: int) -> str:
 
 
 def install(venv: Path, wheel: Path, expected_sha256: str,
-            lock: Path, expected_lock_sha256: str) -> None:
-    """Verify the exact artifact, then create and check a clean locked venv."""
+            lock: Path, expected_lock_sha256: str) -> str:
+    """Verify the exact artifact, install it into a clean venv and return its version."""
     if not venv.is_absolute() or venv.exists():
         raise ValueError("venv must be an unused absolute path")
+    wheel_name = WHEEL.fullmatch(wheel.name)
     if (not wheel.is_absolute() or not wheel.is_file()
-            or not WHEEL.fullmatch(wheel.name) or not SHA.fullmatch(expected_sha256)):
+            or not wheel_name or not SHA.fullmatch(expected_sha256)):
         raise ValueError("wheel path, version or SHA-256 is invalid")
     digest = bounded_sha256(wheel, 32 * 1024 * 1024)
     if digest != expected_sha256:
@@ -59,6 +60,7 @@ def install(venv: Path, wheel: Path, expected_sha256: str,
     subprocess.run([python, "-m", "pip", "check"], check=True)
     subprocess.run([str(venv / "bin/cohesix-nemo"), "--help"], check=True,
                    stdout=subprocess.DEVNULL)
+    return wheel_name.group(1)
 
 
 def main() -> None:
@@ -70,8 +72,8 @@ def main() -> None:
     parser.add_argument("--lock", type=Path, required=True)
     parser.add_argument("--lock-sha256", required=True)
     args = parser.parse_args()
-    install(args.venv, args.wheel, args.sha256, args.lock, args.lock_sha256)
-    print(f"installed Cohesix NeMo kit 1.2.0 at {args.venv}")
+    version = install(args.venv, args.wheel, args.sha256, args.lock, args.lock_sha256)
+    print(f"installed Cohesix NeMo kit {version} at {args.venv}")
 
 
 if __name__ == "__main__":
