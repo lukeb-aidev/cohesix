@@ -14113,9 +14113,10 @@ Inputs: v1.2.0 release evidence, m26d1-sel4-17-pi-network, m26e-direct-genet-com
 Changes:
   - Release inventory, package metadata and workflows — select the 1.2.1 candidate and keep the original 1.2.0 evidence at its own identity.
   - Release factory, NeMo installer and qualifier — select the verified candidate wheel and enforce the existing native installer checks for the maintenance release.
+  - Pi composition test — restore the exact seL4 17 MCS contract assertion from m26d1-sel4-17-pi-network after Stage 01 exposed the old seL4 16 pin. Keep the separate classic contract check.
   - Candidate records and release notes — bind the selected changes, proof limits, current Stage 05 decisions and qualified artifact hashes to the reviewed candidate.
-Commands: scripts/check-generated.sh, focused release/installer/package tests, scripts/ci/test_plan_run.sh, scripts/m26e_qemu_pressure.sh, scripts/release_bundle.sh and scripts/release_qualify.py as selected by TEST_PLAN.
-Checks: Canonical medium and high pressure and matched wired performance, staged Mac/Linux and physical Pi evidence, passing Stage 05, independent technical review, exact archive and native installer readback, and the named release owner's approval of the assembled release before promotion.
+Commands: .venv/bin/python -m pytest tests/test_pi4_gate_proof.py tests/test_pi4_prebuilt_composition.py tests/test_sel4_profile.py, scripts/check-generated.sh, focused release/installer/package tests, scripts/ci/test_plan_run.sh, scripts/m26e_qemu_pressure.sh, scripts/release_bundle.sh and scripts/release_qualify.py as selected by TEST_PLAN.
+Checks: Exact Pi MCS and classic contract checks on the pinned host toolchain, canonical medium and high pressure and matched wired performance, staged Mac/Linux and physical Pi evidence, passing Stage 05, independent technical review, exact archive and native installer readback, and the named release owner's approval of the assembled release before promotion.
 Deliverables: 1.2.1 native and portable distributions, evidence and notes, new annotated tag and verified GitHub Latest publication. AI assistance is recorded with the affected tests and evidence.
 
 Title/ID: m28g-1.2.1-kvm-fault-preflight
