@@ -1568,3 +1568,45 @@ hashes matched the approved CI distributions.
 
 Deliverables: [Cohesix 1.2.0](https://github.com/lukeb-aidev/cohesix/releases/tag/v1.2.0)
 and [cohesix 1.2.0 on PyPI](https://pypi.org/project/cohesix/1.2.0/).
+
+<a id="p2-renewal-1-2-1-2026-11-11"></a>
+## 1.2.1 P2 renewal on 2026-11-11
+
+Title/ID: `m28g-release-b-qualification`.
+
+Milestone: 28g / `m28g-release-b-qualification`.
+
+Goal: Record the renewed owner decision for the six P2 scopes in the
+1.2.1 maintenance candidate and preserve the remaining proof obligations.
+
+Inputs: The [owner decision](EXCEPTIONS.md#p2-renewal-2026-11-11),
+candidate `acfe0216bac3815b8c1488d4d43da7bae8db6590` and the retained
+Stage 05 attempt `20261110T202141.820009Z-78040-111830f16688`. The
+private evidence index `stage05-fixture-acfe0216-20261110/FAIL.sha256`
+has SHA-256 `ae3a5bad26733766bfd6097ebd40e70270f97066fd73720e717f6eaea6687890`.
+
+Changes: The exceptions register records Lukas Bower's dated approval
+through 2026-12-31. The findings register mirrors that expiration for
+the same six P2 entries. AI assisted with the comparison against prior
+decisions and the update to the registers.
+
+Commands: Run `scripts/ci/due_diligence_gate.sh --check-blocking-findings
+docs/audit/findings.csv docs/audit/EXCEPTIONS.md` and
+`scripts/ci/due_diligence_gate.sh --check-exceptions-register
+docs/audit/findings.csv docs/audit/EXCEPTIONS.md`. Run
+`.venv/bin/python -m pytest -q scripts/ci/test_due_diligence_lifecycle.py` and
+`git diff --check`.
+
+Checks: Both register checks accept the six current decisions. The
+lifecycle suite preserves expiry refusal. Prior scopes, owners,
+compensating controls, remediation dates and review requirements are
+preserved. This change adds no runtime, manifest or threshold edits.
+
+Validation: Both focused register gates passed. The lifecycle suite passed
+36 tests and 51 subtests. Scoped diff and renewal links checked locally.
+
+Deliverables: The dated risk decision and matched registers. The failed
+Stage 05 attempt and its original bindings remain historical. The
+updated candidate needs applicable qualification at its new source
+identity, including production TCP, canonical pressure, absolute Pi
+GENET performance and distributed package qualification.
