@@ -14,17 +14,18 @@ use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
 use cargo_build_directive::{emit_cargo_directive, rust_string_literal};
-use chrono::Utc;
 use regex::Regex;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use time::OffsetDateTime;
 
 #[path = "build_support.rs"]
 mod build_support;
 
 use build_support::{
-    classify_linker_script, format_build_marker, generated_artifact_is_stale, parse_timer_clock_hz,
-    resolve_git_metadata_dirs, select_build_git_hash, BuildMarkerFeatures, LinkerScriptKind,
+    classify_linker_script, format_build_marker, format_build_timestamp,
+    generated_artifact_is_stale, parse_timer_clock_hz, resolve_git_metadata_dirs,
+    select_build_git_hash, select_build_timestamp, BuildMarkerFeatures, LinkerScriptKind,
 };
 
 const IPC_GUARD_SOURCE: &str = "apps/root-task/src";
@@ -787,7 +788,9 @@ fn emit_built_info() -> io::Result<()> {
         exact_source_clean,
     )
     .map_err(io::Error::other)?;
-    let timestamp = env::var("COHESIX_BUILD_STAMP").unwrap_or_else(|_| Utc::now().to_rfc3339());
+    let timestamp = select_build_timestamp(env::var("COHESIX_BUILD_STAMP"), || {
+        format_build_timestamp(OffsetDateTime::now_utc())
+    })?;
     let build_marker = format_build_marker(
         &git_hash,
         &timestamp,

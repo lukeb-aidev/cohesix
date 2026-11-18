@@ -14128,6 +14128,19 @@ Changes:
 Commands: Focused Worker evidence tests and canonical scripts/m26e_qemu_pressure.sh on fresh selected Jetson KVM boots.
 Checks: Same-generation READY, admitted Call, native Standard fault and terminal teardown for each role. Separate Timeout, recreation and receipt proofs retain their requirements. Preserve failed attempts and prove medium and high with unchanged workload settings before using the results for release qualification.
 Deliverables: Narrow proof-tool candidate, retained attempted runs and exact-source target results. No kernel or scheduling-policy change.
+
+
+Title/ID: m28g-1.2.1-dependency-advisories
+Milestone: 28g / m28g-release-1.2.1-qualification / m28g-1.2.1-dependency-advisories. Discovery in the fresh Stage 05 advisory checks on 18 November 2026.
+Goal: Repair the newly detected QUIC vulnerabilities and active unmaintained build dependency without changing runtime authority or build-marker meaning.
+Inputs: Retained failed 9d8d2f53 Stage 05; RUSTSEC-2026-0523, RUSTSEC-2026-0524, RUSTSEC-2026-0538 and RUSTSEC-2026-0543; current dependency feature graphs and timestamp/marker contracts.
+Changes:
+  - Cargo.lock — select compatible patched quinn-proto and quinn-udp versions through Cargo and review all resolver changes.
+  - apps/root-task/Cargo.toml, build.rs and build_support.rs — replace the chrono build dependency with the already selected time library; preserve lazy overrides, UTC offset, fractional precision and shared BUILD identity.
+  - docs/audit/M28G_IMPLEMENTATION_RECORD.md — record the scoped compatibility review, actual validation and unchanged open release gates.
+Commands: cargo test --locked -p root-task --no-default-features --test linker_script_classifier; cargo test --locked -p cargo-build-directive; focused Pi image/marker host tests; cargo audit; cargo deny check advisories; scripts/check-generated.sh; changed-path target compilation and complete merge/release requirements when admitted by TEST_PLAN.
+Checks: No advisory ignore, risk-policy weakening or feature removal. Fixed timestamp and override cases preserve exact marker semantics. Host-only date formatting remains outside the target runtime; target elapsed clocks and GENET logic are unchanged. Old results retain their original identities; the owner-approved documentation delta does not admit later code changes.
+Deliverables: Scoped repair, current advisory results, affected host/build/image evidence and independent review. This task is In Progress; physical, pressure, installer and assembled-release acceptance remain separate.
 ```
 
 ## Deferred milestones — preserved designs, separate activation <a id="deferred-milestones"></a>

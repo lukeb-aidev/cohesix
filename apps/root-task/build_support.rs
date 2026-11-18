@@ -4,9 +4,44 @@
 // Author: Lukas Bower
 //! Shared helpers for the root-task build script.
 
+use std::env::VarError;
 use std::fs;
+use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::time::SystemTime;
+
+use time::{OffsetDateTime, UtcOffset};
+
+/// Retain a configured stamp verbatim, consulting the clock only without a UTF-8 override.
+pub fn select_build_timestamp(
+    configured: Result<String, VarError>,
+    fallback: impl FnOnce() -> io::Result<String>,
+) -> io::Result<String> {
+    match configured {
+        Ok(timestamp) => Ok(timestamp),
+        Err(_) => fallback(),
+    }
+}
+
+/// Preserve the UTC offset and automatic 0/3/6/9-digit precision of existing build markers.
+pub fn format_build_timestamp(timestamp: OffsetDateTime) -> io::Result<String> {
+    let description = match timestamp.nanosecond() {
+        0 => "[year]-[month]-[day]T[hour]:[minute]:[second]+00:00",
+        nanos if nanos % 1_000_000 == 0 => {
+            "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]+00:00"
+        }
+        nanos if nanos % 1_000 == 0 => {
+            "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:6]+00:00"
+        }
+        _ => "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:9]+00:00",
+    };
+    let description =
+        time::format_description::parse_borrowed::<1>(description).map_err(io::Error::other)?;
+    timestamp
+        .to_offset(UtcOffset::UTC)
+        .format(&description)
+        .map_err(io::Error::other)
+}
 
 /// Fixed-width placeholder replaced only after the complete Pi image exists.
 ///
@@ -300,6 +335,111 @@ mod tests {
     use std::fs;
     use std::path::Path;
     use tempfile::TempDir;
+
+    #[test]
+    fn build_timestamp_preserves_automatic_fractional_precision(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let epoch = OffsetDateTime::from_unix_timestamp(0)?;
+        for (nanos, suffix) in [
+            (0, ""),
+            (100_000_000, ".100"),
+            (123_000_000, ".123"),
+            (123_400_000, ".123400"),
+            (123_456_000, ".123456"),
+            (123_456_700, ".123456700"),
+            (1, ".000000001"),
+            (999_999_999, ".999999999"),
+        ] {
+            assert_eq!(
+                format_build_timestamp(epoch.replace_nanosecond(nanos)?)?,
+                format!("1970-01-01T00:00:00{suffix}+00:00"),
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn build_timestamp_preserves_leap_day_and_midnight_rollover(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let midnight = time::Date::from_calendar_date(2024, time::Month::February, 29)?
+            .with_hms(0, 0, 0)?
+            .assume_utc();
+        assert_eq!(
+            format_build_timestamp(midnight)?,
+            "2024-02-29T00:00:00+00:00"
+        );
+        let last_nanosecond = midnight + time::Duration::days(1) - time::Duration::nanoseconds(1);
+        assert_eq!(
+            format_build_timestamp(last_nanosecond)?,
+            "2024-02-29T23:59:59.999999999+00:00",
+        );
+        assert_eq!(
+            format_build_timestamp(last_nanosecond + time::Duration::nanoseconds(1))?,
+            "2024-03-01T00:00:00+00:00",
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn build_timestamp_formats_the_same_instant_in_utc() -> Result<(), Box<dyn std::error::Error>> {
+        let instant = OffsetDateTime::from_unix_timestamp(0)?;
+        assert_eq!(
+            format_build_timestamp(instant.to_offset(UtcOffset::from_hms(5, 30, 0)?))?,
+            "1970-01-01T00:00:00+00:00",
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn build_timestamp_override_is_verbatim_and_does_not_call_fallback() -> io::Result<()> {
+        for configured in [
+            "",
+            "2026-11-18T12:00:00+11:00",
+            " quote\" slash\\ newline\n carriage\r ",
+            "Unicode \u{2603}",
+        ] {
+            let mut fallback_called = false;
+            let timestamp = select_build_timestamp(Ok(configured.to_owned()), || {
+                fallback_called = true;
+                Err(io::Error::other("unexpected fallback"))
+            })?;
+            assert_eq!(timestamp, configured);
+            assert!(!fallback_called);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn build_timestamp_missing_or_non_unicode_override_uses_fallback() -> io::Result<()> {
+        for configured in [
+            VarError::NotPresent,
+            VarError::NotUnicode(std::ffi::OsString::from("unreadable override")),
+        ] {
+            let mut fallback_calls = 0;
+            assert_eq!(
+                select_build_timestamp(Err(configured), || {
+                    fallback_calls += 1;
+                    Ok("fixed fallback".to_owned())
+                })?,
+                "fixed fallback",
+            );
+            assert_eq!(fallback_calls, 1);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn build_timestamp_preserves_fallback_error() {
+        let error = select_build_timestamp(Err(VarError::NotPresent), || {
+            Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "timestamp unavailable",
+            ))
+        })
+        .expect_err("fallback failure must reach the caller");
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert_eq!(error.to_string(), "timestamp unavailable");
+    }
 
     #[test]
     fn build_marker_is_one_exact_serial_and_image_identity() {

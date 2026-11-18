@@ -1610,3 +1610,58 @@ Stage 05 attempt and its original bindings remain historical. The
 updated candidate needs applicable qualification at its new source
 identity, including production TCP, canonical pressure, absolute Pi
 GENET performance and distributed package qualification.
+
+
+## 1.2.1 dependency advisory repair on 2026-11-18
+
+Title/ID: `m28g-1.2.1-dependency-advisories`.
+
+Milestone: 28g / `m28g-release-1.2.1-qualification` /
+`m28g-1.2.1-dependency-advisories`.
+
+Goal: Resolve the current Stage 05 dependency blockers while retaining the
+build-marker contract and the original evidence identities.
+
+Inputs: The failed `9d8d2f53` owner-overridden Stage 05, its sealed private
+result and original Stage 01–04 records, the four RustSec notices, and the
+selected Mac/Linux and QEMU/Pi build contracts.
+
+Changes: Cargo selects `quinn-proto 0.11.19` and `quinn-udp 0.5.16` within
+existing constraints. Its resolver also adjusts Windows-only dependency
+edges; no other package version is changed. Root-task uses existing
+`time 0.3.54` only as a build/test dependency, replacing the active chrono
+build dependency. The formatter keeps UTC `+00:00` and zero, three, six or
+nine fractional digits; configured stamps remain verbatim and lazy. The
+existing string escaping and single linked/serial BUILD marker are unchanged.
+AI assistance was used for dependency review, implementation and tests.
+
+Commands: Run the focused root-task `linker_script_classifier` and
+`cargo-build-directive` tests, affected Python image/marker checks, current
+`cargo audit` and `cargo deny check advisories`, generated-contract consistency
+and the applicable merge/target checks selected by TEST_PLAN.
+
+Checks: Review the resolved Mac/Linux feature graphs before assigning QUIC
+or optional serde_with/chrono reachability. No runtime date library, clock,
+policy, listener, network driver, REST contract or SDK API is introduced.
+Python SDK and benchmark compatibility are reviewed as unaffected by the
+build-only formatter; host dependency and image identities still require
+applicable qualification. Fresh images and installed payloads retain their
+own target/packaging obligations. No ignored advisory or expanded P2 scope
+is introduced.
+
+Validation: Focused host validation passed on the prepared source digest
+`460fb50029efa6cf7fbaa8b8051d72d1e6ce7d872938227cdf4bb702560d3404`:
+32 build-support tests (including six timestamp contracts), four directive
+tests and 244 image/serial-marker Python tests. Both current advisory checks
+passed under unchanged policy, with existing allowed informational warnings;
+optional locked chrono remains distinct from active dependency reachability.
+Generated QEMU/Pi contracts matched. Independent source and terminal evidence
+review passed. The retained private result and 21-file seal are
+`stage05-advisory-repair-20261118/focused-20261118T0634Z/RESULT.json` and
+`PASS.sha256`. These records retain their original prepared-source identity.
+Target builds/canaries, complete merge baseline and overall release gates
+remain pending. The original candidate and failed attempt are preserved.
+
+Deliverables: An isolated repair candidate under the active 1.2.1 task.
+No Stage 05 PASS, performance parity, physical acceptance, installer result
+or overall release approval is claimed by this source preparation.
