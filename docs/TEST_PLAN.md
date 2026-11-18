@@ -529,6 +529,18 @@ Python SDK, unrelated driver, or general regression suites before this canary
 unless one of those surfaces is itself the selected focus. `--launch-existing`
 validates and launches the bound `cohesix-qemu-launch-artifacts.json`; it never
 restages or silently rebuilds an immutable diagnostic artifact.
+For retained launches, the canary selects the exact `root_task_features` value
+from that launch-v2 record: `release-qemu,bootstrap-trace` or `cohesix-dev`.
+The record must be a regular nonsymlink UTF-8 JSON file of at most 64 KiB;
+unsupported or malformed input is refused before any builder or target call.
+The maintained builder still verifies all payload hashes and the complete
+launch context. Fresh builds retain `release-qemu,bootstrap-trace`.
+Keep the independently sealed launch-record hash and artifact ID: reading a
+field selects context and does not independently prove its as-built value.
+Retained development images remain diagnostic evidence at their own source
+identity; the observation's profile label includes the actual feature string.
+This selection does not broaden pressure or production acceptance,
+whose separate verifier still requires the production feature set.
 
 The convergence runner emits `cohesix-target-observation/v2`. In addition to
 the UART and QEMU command records, it binds `operation_log` to the exact

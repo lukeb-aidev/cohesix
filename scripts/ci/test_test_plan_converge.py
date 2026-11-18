@@ -238,40 +238,70 @@ class ConvergenceSelectionTests(unittest.TestCase):
         )
         self.assertIn('--qemu "${qemu_bin}"', source)
 
-    def test_retained_canary_uses_selected_build_and_record_profile(self) -> None:
-        """Retained HVF and KVM launches keep their own build and profile label."""
+    @staticmethod
+    def canary_record(
+        selected: str = "qemu_smp_production",
+        features: str = "release-qemu,bootstrap-trace",
+    ) -> dict[str, str]:
+        """Describe only the immutable fields consumed by the canary wrapper."""
+        return {
+            "schema": "cohesix-qemu-launch-artifacts/v2",
+            "sel4_profile": selected,
+            "root_task_features": features,
+        }
+
+    def run_qemu_canary(
+        self,
+        root: Path,
+        *,
+        launch_existing: bool = True,
+        refuse_verification: bool = False,
+    ) -> tuple[subprocess.CompletedProcess[str], list[list[str]]]:
+        """Exercise wrapper routing with a logging builder, never a target."""
         source = TARGET_CANARY.read_text(encoding="utf-8")
         function = "qemu_canary() {" + source.split("qemu_canary() {", 1)[1].split(
             "\n}\n", 1,
         )[0] + "\n}\n"
-        for selected in ("qemu_smp_production", "qemu_smp_kvm_production"):
-            with self.subTest(profile=selected), tempfile.TemporaryDirectory() as raw:
-                root = Path(raw)
-                artifacts = root / "retained image"
-                artifacts.mkdir()
-                (artifacts / "cohesix-system.cpio").write_bytes(b"fixture")
-                (artifacts / "cohesix-qemu-launch-artifacts.json").write_text(
-                    json.dumps({"sel4_profile": selected}), encoding="utf-8",
-                )
-                build = root / "scripts/cohesix-build-run.sh"
-                build.parent.mkdir()
-                build.write_text(
-                    f"#!{sys.executable}\n"
-                    "import json, pathlib, sys\n"
-                    "with pathlib.Path(__file__).with_suffix('.calls').open('a') as f:\n"
-                    "    f.write(json.dumps(sys.argv[1:]) + '\\n')\n",
-                    encoding="utf-8",
-                )
-                build.chmod(0o700)
-                result = subprocess.run(
-                    ["bash", "-eu", "-c", function + '''
+        build = root / "scripts/cohesix-build-run.sh"
+        build.parent.mkdir()
+        build.write_text(
+            f"#!{sys.executable}\n"
+            "# Author: Lukas Bower\n"
+            "# Purpose: Record canary wrapper routing without building or booting.\n"
+            "# Copyright 2026 Lukas Bower\n"
+            "import json, pathlib, sys\n"
+            "arguments = sys.argv[1:]\n"
+            "with pathlib.Path(__file__).with_suffix('.calls').open('a') as f:\n"
+            "    f.write(json.dumps(arguments) + '\\n')\n"
+            "if '--launch-existing' not in arguments:\n"
+            "    out = pathlib.Path(arguments[arguments.index('--out-dir') + 1])\n"
+            "    out.mkdir(parents=True, exist_ok=True)\n"
+            "    (out / 'cohesix-system.cpio').write_bytes(b'fresh fixture')\n"
+            "    record = {\n"
+            "        'schema': 'cohesix-qemu-launch-artifacts/v2',\n"
+            "        'sel4_profile': 'qemu_smp_production',\n"
+            "        'root_task_features': arguments[\n"
+            "            arguments.index('--root-task-features') + 1],\n"
+            "    }\n"
+            "    (out / 'cohesix-qemu-launch-artifacts.json').write_text(\n"
+            "        json.dumps(record), encoding='utf-8')\n"
+            "if '--launch-existing' in arguments and '--no-run' in arguments:\n"
+            f"    raise SystemExit({17 if refuse_verification else 0})\n",
+            encoding="utf-8",
+        )
+        build.chmod(0o700)
+        result = subprocess.run(
+            ["bash", "-eu", "-c", function + '''
 repo_root="$1"
 state_dir="$1"
 focus=ninedoor
 SEL4_BUILD_DIR="$1/selected sel4"
-TEST_PLAN_CONVERGENCE_LAUNCH_EXISTING=1
+TEST_PLAN_CONVERGENCE_LAUNCH_EXISTING="$2"
 TEST_PLAN_CONVERGENCE_QEMU_OUT_DIR="$1/retained image"
+TEST_PLAN_CONVERGENCE_QEMU_BIN="$1/selected qemu"
 COHSH_AUTH_TOKEN=provisioned-fixture
+die() { printf '%s\\n' "$*" >&2; return 1; }
+blocked() { printf '%s\\n' "$*" >&2; return 3; }
 wait_for_marker() { return 0; }
 wait_for_port() { return 0; }
 cohsh_binary() { printf '%s' "$1"; }
@@ -280,22 +310,201 @@ unexpected_faults() { return 1; }
 stop_qemu() { wait "$qemu_pid"; }
 write_observation() { printf '%s\\n' "$profile"; }
 qemu_canary
-''', "retained-canary", str(root)],
-                    check=True, capture_output=True, text=True, timeout=10,
+''', "qemu-canary-routing", str(root), "1" if launch_existing else "0"],
+            check=False, capture_output=True, text=True, timeout=10,
+        )
+        call_log = build.with_suffix(".calls")
+        calls = [
+            json.loads(line)
+            for line in call_log.read_text(encoding="utf-8").splitlines()
+        ] if call_log.exists() else []
+        return result, calls
+
+    def test_retained_canary_uses_selected_build_and_record_profile(self) -> None:
+        """Retained launches forward known features without rewriting records."""
+        for selected in ("qemu_smp_production", "qemu_smp_kvm_production"):
+            for features in ("release-qemu,bootstrap-trace", "cohesix-dev"):
+                with self.subTest(
+                    profile=selected, features=features,
+                ), tempfile.TemporaryDirectory() as raw:
+                    root = Path(raw)
+                    artifacts = root / "retained image"
+                    artifacts.mkdir()
+                    (artifacts / "cohesix-system.cpio").write_bytes(b"fixture")
+                    record = artifacts / "cohesix-qemu-launch-artifacts.json"
+                    original = json.dumps(
+                        self.canary_record(selected, features), indent=2,
+                    ).encode("utf-8")
+                    record.write_bytes(original)
+                    result, calls = self.run_qemu_canary(root)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(selected, result.stdout)
+                    self.assertIn(features, result.stdout)
+                    self.assertIn("immutable launch record", result.stdout)
+                    self.assertEqual(record.read_bytes(), original)
+                    self.assertEqual(
+                        (artifacts / "cohesix-system.cpio").read_bytes(), b"fixture",
+                    )
+                    self.assertEqual(len(calls), 2)
+                    self.assertIn("--no-run", calls[0])
+                    self.assertIn("--raw-qemu", calls[1])
+                    for call in calls:
+                        self.assertEqual(
+                            call[call.index("--sel4-build") + 1],
+                            str(root / "selected sel4"),
+                        )
+                        self.assertEqual(
+                            call[call.index("--root-task-features") + 1],
+                            features,
+                        )
+                        self.assertEqual(
+                            call[call.index("--out-dir") + 1], str(artifacts),
+                        )
+                        self.assertIn("--launch-existing", call)
+
+    def test_retained_canary_accepts_record_at_size_bound(self) -> None:
+        """A valid record exactly at the read limit remains usable and intact."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            artifacts = root / "retained image"
+            artifacts.mkdir()
+            (artifacts / "cohesix-system.cpio").write_bytes(b"fixture")
+            record = artifacts / "cohesix-qemu-launch-artifacts.json"
+            encoded = json.dumps(self.canary_record()).encode("utf-8")
+            original = encoded.ljust(64 * 1024, b" ")
+            record.write_bytes(original)
+            result, calls = self.run_qemu_canary(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(record.read_bytes(), original)
+
+    def test_retained_canary_rejects_invalid_record_before_builder(self) -> None:
+        """Untrusted retained metadata cannot select build or launch work."""
+        valid = self.canary_record()
+        invalid_records = {
+            "malformed-json": b"{",
+            "non-utf8": b"\xff",
+            "non-object": b"[]",
+            "null-object": b"null",
+            "deep-json": b"[" * 2048 + b"0" + b"]" * 2048,
+            "missing-schema": json.dumps({
+                key: value for key, value in valid.items() if key != "schema"
+            }).encode("utf-8"),
+            "wrong-schema": json.dumps({
+                **valid, "schema": "cohesix-qemu-launch-artifacts/v1",
+            }).encode("utf-8"),
+            "missing-features": json.dumps({
+                key: value for key, value in valid.items()
+                if key != "root_task_features"
+            }).encode("utf-8"),
+            "null-features": json.dumps({
+                **valid, "root_task_features": None,
+            }).encode("utf-8"),
+            "list-features": json.dumps({
+                **valid, "root_task_features": ["cohesix-dev"],
+            }).encode("utf-8"),
+            "number-features": json.dumps({
+                **valid, "root_task_features": 1,
+            }).encode("utf-8"),
+            "unsupported-features": json.dumps({
+                **valid, "root_task_features": "release-qemu",
+            }).encode("utf-8"),
+            "empty-features": json.dumps({
+                **valid, "root_task_features": "",
+            }).encode("utf-8"),
+            "shell-text-features": json.dumps({
+                **valid, "root_task_features": "cohesix-dev; exit 0",
+            }).encode("utf-8"),
+            "oversized-record": json.dumps(valid).encode("utf-8").ljust(
+                64 * 1024 + 1, b" ",
+            ),
+        }
+        for name, encoded in invalid_records.items():
+            with self.subTest(record=name), tempfile.TemporaryDirectory() as raw:
+                root = Path(raw)
+                artifacts = root / "retained image"
+                artifacts.mkdir()
+                (artifacts / "cohesix-system.cpio").write_bytes(b"fixture")
+                record = artifacts / "cohesix-qemu-launch-artifacts.json"
+                record.write_bytes(encoded)
+                result, calls = self.run_qemu_canary(root)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, [], result.stderr)
+                self.assertEqual(record.read_bytes(), encoded)
+
+    def test_retained_canary_rejects_missing_or_nonregular_record(self) -> None:
+        """Special files are refused without waiting on a FIFO or following links."""
+        for kind in ("missing", "symlink", "fifo", "directory"):
+            with self.subTest(record=kind), tempfile.TemporaryDirectory() as raw:
+                root = Path(raw)
+                artifacts = root / "retained image"
+                artifacts.mkdir()
+                record = artifacts / "cohesix-qemu-launch-artifacts.json"
+                target = artifacts / "original-record.json"
+                original = json.dumps(self.canary_record()).encode("utf-8")
+                target.write_bytes(original)
+                if kind == "symlink":
+                    record.symlink_to(target)
+                elif kind == "fifo":
+                    os.mkfifo(record)
+                elif kind == "directory":
+                    record.mkdir()
+                result, calls = self.run_qemu_canary(root)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, [], result.stderr)
+                self.assertEqual(target.read_bytes(), original)
+
+    def test_fresh_canary_uses_default_features_and_ignores_retained_context(
+        self,
+    ) -> None:
+        """A fresh request cannot inherit a stale retained image or feature choice."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            retained = root / "retained image"
+            retained.mkdir()
+            record = retained / "cohesix-qemu-launch-artifacts.json"
+            original = json.dumps(self.canary_record(
+                "qemu_smp_kvm_production", "cohesix-dev",
+            )).encode("utf-8")
+            record.write_bytes(original)
+            result, calls = self.run_qemu_canary(root, launch_existing=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(calls), 3)
+            self.assertNotIn("--launch-existing", calls[0])
+            self.assertIn("--no-run", calls[0])
+            self.assertIn("--no-run", calls[1])
+            self.assertIn("--raw-qemu", calls[2])
+            for call in calls:
+                self.assertEqual(
+                    call[call.index("--root-task-features") + 1],
+                    "release-qemu,bootstrap-trace",
                 )
                 self.assertEqual(
-                    result.stdout.strip(), selected + " / immutable launch record",
+                    call[call.index("--out-dir") + 1],
+                    str(root / "qemu-artifacts"),
                 )
-                calls = [json.loads(line) for line in build.with_suffix(
-                    ".calls",
-                ).read_text(encoding="utf-8").splitlines()]
-                self.assertEqual(len(calls), 2)
-                for call in calls:
-                    self.assertEqual(
-                        call[call.index("--sel4-build") + 1],
-                        str(root / "selected sel4"),
-                    )
-                    self.assertIn("--launch-existing", call)
+            self.assertEqual(record.read_bytes(), original)
+
+    def test_retained_canary_requires_strict_builder_verification_before_boot(
+        self,
+    ) -> None:
+        """Feature selection never bypasses the builder's immutable-context refusal."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            artifacts = root / "retained image"
+            artifacts.mkdir()
+            record = artifacts / "cohesix-qemu-launch-artifacts.json"
+            original = json.dumps(self.canary_record(
+                features="cohesix-dev",
+            )).encode("utf-8")
+            record.write_bytes(original)
+            result, calls = self.run_qemu_canary(root, refuse_verification=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(len(calls), 1)
+            self.assertIn("--launch-existing", calls[0])
+            self.assertIn("--no-run", calls[0])
+            self.assertNotIn("--raw-qemu", calls[0])
+            self.assertEqual(record.read_bytes(), original)
 
     def test_worker_operation_approves_each_governed_lifecycle_write(self) -> None:
         """The selected single-use gate needs a fresh approval per mutation."""

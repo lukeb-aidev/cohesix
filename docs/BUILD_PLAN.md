@@ -14155,6 +14155,17 @@ Changes:
 Commands: Focused toolchain setup and shared-resource tests; bash -n; installer --help; documentation/generated consistency and actual one-worker provisioning/profile/convergence when admitted.
 Checks: Invalid resource input, including decimal values beyond Bash integer range, stops before arithmetic or package/build operations. Caller-selected one-worker execution is preserved without faking CPU inventory. Existing tool versions, hash checks, installation, provenance, host rejection, CLI and source identity contracts remain intact. No runtime, target authority or benchmark threshold changes.
 Deliverables: Independently reviewed bounded setup and focused host evidence. This task is In Progress; actual provisioning, target and release acceptance remain separate.
+
+Title/ID: m28g-1.2.1-retained-canary-context
+Milestone: 28g / m28g-release-1.2.1-qualification / m28g-1.2.1-retained-canary-context. Discovery during the advisory-repair diagnostic canary preflight.
+Goal: Select the exact recorded feature context when launching an existing immutable QEMU diagnostic image.
+Inputs: The retained prelaunch feature mismatch, scripts/ci/test_plan_target_canary.sh, the immutable launch-v2 contract and the separately sealed development artifact.
+Changes:
+  - Target canary and focused orchestration tests — select either supported recorded feature string only for retained launches, reject malformed or unbounded records before builder or target invocation, and preserve the fresh-build default.
+  - TEST_PLAN and M28g implementation record — describe retained feature selection, independent input bindings and diagnostic proof limits.
+Commands: Focused scripts/ci/test_test_plan_converge.py and tests/test_qemu_launch_artifacts.py; bash -n; Test Plan and generated consistency; a separately bound real QEMU diagnostic when capacity permits.
+Checks: Exact quoted feature forwarding, bounded regular nonsymlink record input, unchanged strict payload/context verification and unchanged pressure-only production-feature requirement. No artifact metadata rewrite, generated-output mutation or automatic build of a retained image. Host orchestration checks are not target or release acceptance.
+Deliverables: A scoped maintained host-workflow repair with independent review and exact input/result identities. This task is In Progress; current-source target, merge, pressure, physical and release gates remain separate.
 ```
 
 ## Deferred milestones — preserved designs, separate activation <a id="deferred-milestones"></a>

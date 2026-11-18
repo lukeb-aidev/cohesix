@@ -1718,3 +1718,62 @@ Deliverables: A bounded canonical provisioning candidate and independent host
 review. The c60 focused result retains its original identity; all remaining
 merge, target, pressure, physical, package and release approval gates remain
 open until independently established.
+
+
+## 1.2.1 retained diagnostic canary context on 2026-11-19
+
+Title/ID: `m28g-1.2.1-retained-canary-context`.
+
+Milestone: 28g / `m28g-release-1.2.1-qualification` /
+`m28g-1.2.1-retained-canary-context`.
+
+Goal: Launch retained QEMU diagnostic artifacts with their exact recorded
+feature selection while preserving immutable verification.
+
+Inputs: The prelaunch review of the retained development image, the launch-v2
+record contract and the current canary. The original default-image canary
+and Stage 05 failures remain at their original source and result identities.
+
+Changes: Only retained launches select `root_task_features` from a regular
+nonsymlink UTF-8 launch-v2 record bounded to 64 KiB. The two supported values
+are `release-qemu,bootstrap-trace` and `cohesix-dev`; the exact value is one
+quoted builder argument and appears in the diagnostic profile label. Fresh
+builds keep the production default. Full builder payload/context validation
+and the separate pressure-only production-feature verifier are unchanged.
+No launch record or payload is rewritten. AI assistance was used for the
+implementation, focused host test design and independent review.
+
+Commands: Run the focused convergence orchestration and immutable-launch
+tests, `bash -n`, Test Plan consistency and generated-contract checks. Run
+a separately bound real QEMU diagnostic only when capacity permits.
+
+Checks: Reject malformed, oversized, nonregular, symlink, wrong-schema or
+unsupported-feature records before any builder or target invocation. A
+strict verification failure must stop actual launch. Retain independent
+artifact-ID and launch-record hash pins: field extraction selects context
+and does not independently prove the features that built an artifact.
+
+The generated implementation inventory was reviewed. This change affects
+the host diagnostic canary and its evidence label; it changes no product
+CLI, gateway, SwarmUI, Python SDK API, target runtime, protocol, auth scope,
+driver, benchmark workload or performance threshold. The immutable identity
+helper remains build support, and pressure consumers keep their independent
+production-envelope checks. Host stubs test orchestration and refusal only;
+they cannot accept a target. A retained development guest remains private
+diagnostic evidence at its original source and image identity, even when
+new host tooling launches it.
+
+Validation: Focused host checks passed on prepared source digest
+`22e2fba66b7d667c33c915cf4a6636b4e7cb0e44bd86bb346b909fcc25ccee3c`:
+38 tests and 32 subtests cover wrapper routing and the existing immutable
+artifact contracts. Test Plan consistency, shell syntax, generated contracts
+and whitespace checks passed. Independent source and terminal reviews
+verified the original five-file snapshots and result hashes. These host
+records retain their prepared-source identity; only this validation prose
+changed afterward. No target boot, current-source staged acceptance,
+pressure, physical or release acceptance is established by these checks.
+
+Deliverables: A bounded maintained diagnostic workflow repair, focused host
+evidence and independent review. The earlier document-only pipeline override
+does not create proof for this implementation change. Remaining merge,
+production, parity, hardware, package and named-owner release gates stay open.

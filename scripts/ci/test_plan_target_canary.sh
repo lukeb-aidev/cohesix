@@ -255,8 +255,51 @@ qemu_canary() {
   local qemu_bin="${TEST_PLAN_CONVERGENCE_QEMU_BIN:-${QEMU_BIN:-qemu-system-aarch64}}"
   local launch_existing=${TEST_PLAN_CONVERGENCE_LAUNCH_EXISTING:-0}
   local qemu_out
+  local root_features="release-qemu,bootstrap-trace"
   if [[ "${launch_existing}" == "1" ]]; then
     qemu_out="${TEST_PLAN_CONVERGENCE_QEMU_OUT_DIR:-${repo_root}/out/cohesix}"
+    current_layer="image-validity"
+    if [[ ! -f "${qemu_out}/cohesix-qemu-launch-artifacts.json" ]]; then
+      blocked "--launch-existing has no immutable record in ${qemu_out}"
+      return 3
+    fi
+    # Select recorded context only. The builder still verifies every immutable
+    # payload and the complete launch context before it can start QEMU.
+    if ! root_features=$(python3 - "${qemu_out}/cohesix-qemu-launch-artifacts.json" <<'PY'
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+
+limit = 64 * 1024
+try:
+    flags = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
+    with os.fdopen(os.open(Path(sys.argv[1]), flags), "rb") as handle:
+        metadata = os.fstat(handle.fileno())
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > limit:
+            raise ValueError("record is not a bounded regular file")
+        raw = handle.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("record exceeds its byte bound")
+    record = json.loads(raw.decode("utf-8"))
+    if not isinstance(record, dict) or record.get("schema") != (
+        "cohesix-qemu-launch-artifacts/v2"
+    ):
+        raise ValueError("record has an unsupported schema")
+    features = record.get("root_task_features")
+    if not isinstance(features, str) or features not in {
+        "release-qemu,bootstrap-trace", "cohesix-dev",
+    }:
+        raise ValueError("record has unsupported root-task features")
+except (OSError, ValueError, RecursionError):
+    raise SystemExit("invalid retained QEMU feature record") from None
+print(features)
+PY
+    ); then
+      die "--launch-existing requires a supported immutable feature record"
+      return 1
+    fi
   else
     qemu_out="${state_dir}/qemu-artifacts"
   fi
@@ -273,7 +316,7 @@ PY
     --sel4-build "${sel4_build}"
     --out-dir "${qemu_out}"
     --profile release
-    --root-task-features release-qemu,bootstrap-trace
+    --root-task-features "${root_features}"
     --cargo-target aarch64-unknown-none
     --qemu "${qemu_bin}"
     --transport tcp
@@ -281,10 +324,7 @@ PY
   )
 
   current_layer="exact-target-build"
-  if [[ "${launch_existing}" == "1" ]]; then
-    [[ -f "${qemu_out}/cohesix-qemu-launch-artifacts.json" ]] || \
-      blocked "--launch-existing has no immutable record in ${qemu_out}"
-  else
+  if [[ "${launch_existing}" != "1" ]]; then
     "${build[@]}" --no-run
   fi
   current_layer="image-validity"
@@ -301,7 +341,10 @@ from pathlib import Path
 import sys
 
 record = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-print(record["sel4_profile"] + " / immutable launch record")
+print(
+    record["sel4_profile"] + " / immutable launch record features="
+    + record["root_task_features"]
+)
 PY
 )
 
