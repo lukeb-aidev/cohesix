@@ -40,7 +40,8 @@ tp_configure_resource_limits() {
   local logical_cpus
   logical_cpus="$(tp_detect_logical_cpus)"
   TP_HOST_JOBS="${TP_HOST_JOBS:-$(tp_default_parallelism "${logical_cpus}")}"
-  if [[ ! "${TP_HOST_JOBS}" =~ ^[1-9][0-9]*$ ]] ||
+  # Bound decimal width before Bash arithmetic can wrap an oversized value.
+  if [[ ! "${TP_HOST_JOBS}" =~ ^[1-9][0-9]?$ ]] ||
     ((TP_HOST_JOBS > 64)); then
     printf "TP_HOST_JOBS must be an integer from 1 through 64, got: %s\n" \
       "${TP_HOST_JOBS}" >&2
@@ -70,7 +71,7 @@ tp_configure_resource_limits() {
   ((TP_HOST_JOBS < 2)) && default_ui_workers=1
   TP_UI_WORKERS="${TP_UI_WORKERS:-${default_ui_workers}}"
 
-  if [[ ! "${TP_UI_WORKERS}" =~ ^[1-9][0-9]*$ ]] ||
+  if [[ ! "${TP_UI_WORKERS}" =~ ^[1-9][0-9]?$ ]] ||
     ((TP_UI_WORKERS > TP_HOST_JOBS)); then
     printf "TP_UI_WORKERS must be between 1 and TP_HOST_JOBS=%s, got: %s\n" \
       "${TP_HOST_JOBS}" \

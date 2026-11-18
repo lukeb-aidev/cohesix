@@ -1665,3 +1665,56 @@ remain pending. The original candidate and failed attempt are preserved.
 Deliverables: An isolated repair candidate under the active 1.2.1 task.
 No Stage 05 PASS, performance parity, physical acceptance, installer result
 or overall release approval is claimed by this source preparation.
+
+
+## 1.2.1 canonical setup resource limits on 2026-11-18
+
+Title/ID: `m28g-1.2.1-toolchain-resource-caps`.
+
+Milestone: 28g / `m28g-release-1.2.1-qualification` /
+`m28g-1.2.1-toolchain-resource-caps`.
+
+Goal: Restore the shared-host build bound needed to provision the current
+release candidate through the canonical macOS setup.
+
+Inputs: Local advisory repair `c60ae43b`, its retained focused host results,
+the macOS setup and shared test-plan resource helper, and the target-profile
+preflight showing an explicit all-core mkimage build.
+
+Changes: The maintained setup uses the existing resource policy before any
+installer or build side effects and selects that validated job count for
+mkimage. Setup help and the macOS toolchain guide describe the same environment.
+Focused host tests cover default/explicit/inherited/refused resource input.
+A pure-shell counterexample showed oversized caller job/UI counts wrapping
+in Bash before rejection; the shared helper now checks their lexical length
+before arithmetic, retaining the existing 1–64 contract and valid policies.
+AI assistance was used for implementation, test design and review.
+
+Commands: Focused `tests/test_toolchain_setup.py` and
+`scripts/ci/test_test_plan_resources.py`; `bash -n`; setup `--help`;
+applicable documentation and generated-contract checks. Actual provisioning,
+profile construction and target convergence remain distinct commands.
+
+Checks: No tool version, archive/hash, profile contract, package selection,
+Rust component, host support, installation or provenance check is removed.
+Existing resource-policy validation and explicit override semantics are reused.
+The generated implementation inventory was checked: it adds no product CLI
+or SDK surface for this installer/helper change. Rust runtime, Python SDK APIs,
+gateways, benchmark workload settings and target scheduling are unaffected;
+the changed surfaces are host setup and build/test resource selection. Valid
+resource settings keep their prior semantics and invalid oversized settings
+are refused. These surfaces require their focused host checks.
+
+Validation: Focused shared-helper and copied-installer tests passed 33 tests
+and four subtests. They exercise default/explicit/preserved/oversubscribed
+resource settings, huge decimal rejection before arithmetic, refusal before
+Homebrew or output-directory mutation, and the maintained mkimage command's
+actual make job argument through a harmless stub. Shell syntax and whitespace
+checks passed. Generated-contract checks for this new resource-control delta
+remain pending. No real installer, package change, profile build, target boot
+or release acceptance is recorded by these host tests.
+
+Deliverables: A bounded canonical provisioning candidate and independent host
+review. The c60 focused result retains its original identity; all remaining
+merge, target, pressure, physical, package and release approval gates remain
+open until independently established.

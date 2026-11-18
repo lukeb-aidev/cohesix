@@ -14141,6 +14141,20 @@ Changes:
 Commands: cargo test --locked -p root-task --no-default-features --test linker_script_classifier; cargo test --locked -p cargo-build-directive; focused Pi image/marker host tests; cargo audit; cargo deny check advisories; scripts/check-generated.sh; changed-path target compilation and complete merge/release requirements when admitted by TEST_PLAN.
 Checks: No advisory ignore, risk-policy weakening or feature removal. Fixed timestamp and override cases preserve exact marker semantics. Host-only date formatting remains outside the target runtime; target elapsed clocks and GENET logic are unchanged. Old results retain their original identities; the owner-approved documentation delta does not admit later code changes.
 Deliverables: Scoped repair, current advisory results, affected host/build/image evidence and independent review. This task is In Progress; physical, pressure, installer and assembled-release acceptance remain separate.
+
+
+Title/ID: m28g-1.2.1-toolchain-resource-caps
+Milestone: 28g / m28g-release-1.2.1-qualification / m28g-1.2.1-toolchain-resource-caps. Discovery during advisory-repair target provisioning.
+Goal: Keep canonical macOS toolchain provisioning within the existing shared-host resource policy before rebuilding the selected release profile.
+Inputs: Prepared c60ae43b advisory repair, canonical macOS setup, shared test-plan resource controls, selected QEMU production profile and retained source archives.
+Changes:
+  - toolchain/setup_macos_arm64.sh — validate and apply shared resource controls before installer side effects, and pass the selected host job count to mkimage's build.
+  - scripts/ci/test_plan_resources.sh and its focused tests — reject overlong caller job/UI counts before Bash arithmetic can wrap, preserving the existing 1–64 and opt-in policies.
+  - tests/test_toolchain_setup.py — exercise default, explicit, preserved and refused resource settings through bounded host stubs, with no real installer/package/build activity.
+  - docs/TOOLCHAIN_MAC_ARM64.md and M28g implementation record — document environment selection and preserve installation/provenance behavior and proof limits.
+Commands: Focused toolchain setup and shared-resource tests; bash -n; installer --help; documentation/generated consistency and actual one-worker provisioning/profile/convergence when admitted.
+Checks: Invalid resource input, including decimal values beyond Bash integer range, stops before arithmetic or package/build operations. Caller-selected one-worker execution is preserved without faking CPU inventory. Existing tool versions, hash checks, installation, provenance, host rejection, CLI and source identity contracts remain intact. No runtime, target authority or benchmark threshold changes.
+Deliverables: Independently reviewed bounded setup and focused host evidence. This task is In Progress; actual provisioning, target and release acceptance remain separate.
 ```
 
 ## Deferred milestones — preserved designs, separate activation <a id="deferred-milestones"></a>

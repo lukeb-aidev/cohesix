@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 import re
-import subprocess
-import os
 import shutil
+import subprocess
+
+import pytest
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -16,6 +18,7 @@ MACOS_SETUP = REPO_ROOT / "toolchain" / "setup_macos_arm64.sh"
 LINUX_SETUP = REPO_ROOT / "toolchain" / "setup_linux_arm64.sh"
 VENV_SETUP = REPO_ROOT / "toolchain" / "setup_repo_venv.sh"
 RELEASE_SETUP = REPO_ROOT / "scripts" / "setup_environment.sh"
+RESOURCE_HELPER = REPO_ROOT / "scripts" / "ci" / "test_plan_resources.sh"
 
 
 def _read(path: pathlib.Path) -> str:
@@ -87,6 +90,243 @@ def test_macos_setup_enforces_primary_host_contract() -> None:
     assert "ripgrep" in setup
     assert "${SETUP_REPO_VENV}" in setup
     assert "required HVF accelerator" in setup
+
+
+def test_macos_setup_help_skips_resource_validation() -> None:
+    env = os.environ.copy()
+    env["TP_HOST_JOBS"] = "invalid"
+    result = subprocess.run(
+        ["bash", str(MACOS_SETUP), "--help"],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "TP_HOST_JOBS" in result.stdout
+    assert "TP_ALLOW_OVERSUBSCRIBE" in result.stdout
+    assert "TP_PRESERVE_PARALLEL_ENV" in result.stdout
+
+
+def _macos_setup_resource_preflight(
+    tmp_path: pathlib.Path,
+    logical_cpus: int,
+    resource_env: dict[str, str],
+) -> tuple[subprocess.CompletedProcess[str], pathlib.Path, pathlib.Path]:
+    """Run the actual setup only as far as a harmless fake Homebrew update."""
+    toolchain = tmp_path / "toolchain"
+    toolchain.mkdir()
+    setup = toolchain / MACOS_SETUP.name
+    shutil.copyfile(MACOS_SETUP, setup)
+    helper = tmp_path / "scripts" / "ci" / RESOURCE_HELPER.name
+    helper.parent.mkdir(parents=True)
+    shutil.copyfile(RESOURCE_HELPER, helper)
+    commands = tmp_path / "commands"
+    commands.mkdir()
+    stubs = {
+        "uname": 'if [ "$1" = -s ]; then echo Darwin; else echo arm64; fi\n',
+        "sw_vers": "echo 26.0\n",
+        "xcode-select": "exit 0\n",
+        "xcrun": "exit 0\n",
+        "sysctl": f"echo {logical_cpus}\n",
+        "brew": (
+            'printf "%s\\n" "$*" > "$BREW_CAPTURE"\n'
+            'printf "%s\\n" "TP_HOST_JOBS=$TP_HOST_JOBS" '
+            '"CARGO_BUILD_JOBS=$CARGO_BUILD_JOBS" '
+            '"CMAKE_BUILD_PARALLEL_LEVEL=$CMAKE_BUILD_PARALLEL_LEVEL" '
+            '"RAYON_NUM_THREADS=$RAYON_NUM_THREADS" '
+            '"RUST_TEST_THREADS=$RUST_TEST_THREADS" '
+            '"MAKEFLAGS=$MAKEFLAGS" > "$RESOURCE_CAPTURE"\n'
+            "exit 73\n"
+        ),
+    }
+    for name, body in stubs.items():
+        command = commands / name
+        command.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+        command.chmod(0o755)
+    env = os.environ.copy()
+    for key in (
+        "TP_HOST_JOBS",
+        "TP_UI_WORKERS",
+        "TP_ALLOW_OVERSUBSCRIBE",
+        "TP_PRESERVE_PARALLEL_ENV",
+        "CARGO_BUILD_JOBS",
+        "CMAKE_BUILD_PARALLEL_LEVEL",
+        "RAYON_NUM_THREADS",
+        "RUST_TEST_THREADS",
+        "MAKEFLAGS",
+    ):
+        env.pop(key, None)
+    brew_capture = tmp_path / "brew-command.txt"
+    resource_capture = tmp_path / "resource-env.txt"
+    env.update(
+        PATH=f"{commands}:/usr/bin:/bin",
+        BREW_CAPTURE=str(brew_capture),
+        RESOURCE_CAPTURE=str(resource_capture),
+        **resource_env,
+    )
+    result = subprocess.run(
+        ["bash", str(setup), "--skip-venv"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert not (tmp_path / "out").exists()
+    return result, brew_capture, resource_capture
+
+
+@pytest.mark.parametrize(
+    ("logical_cpus", "resource_env", "expected_jobs"),
+    [
+        (1, {}, "1"),
+        (2, {}, "1"),
+        (7, {}, "4"),
+        (16, {}, "6"),
+        (8, {"TP_HOST_JOBS": "2"}, "2"),
+        (2, {"TP_HOST_JOBS": "3", "TP_ALLOW_OVERSUBSCRIBE": "1"}, "3"),
+    ],
+)
+def test_macos_setup_exports_validated_resource_caps_before_installation(
+    tmp_path: pathlib.Path,
+    logical_cpus: int,
+    resource_env: dict[str, str],
+    expected_jobs: str,
+) -> None:
+    result, brew_capture, resource_capture = _macos_setup_resource_preflight(
+        tmp_path, logical_cpus, resource_env
+    )
+    assert result.returncode == 73, result.stderr
+    assert brew_capture.read_text(encoding="utf-8") == "update\n"
+    exported = dict(
+        line.split("=", 1)
+        for line in resource_capture.read_text(encoding="utf-8").splitlines()
+    )
+    for name in (
+        "TP_HOST_JOBS",
+        "CARGO_BUILD_JOBS",
+        "CMAKE_BUILD_PARALLEL_LEVEL",
+        "RAYON_NUM_THREADS",
+        "RUST_TEST_THREADS",
+    ):
+        assert exported[name] == expected_jobs
+    assert exported["MAKEFLAGS"] == f"-j{expected_jobs}"
+
+
+@pytest.mark.parametrize(
+    "jobs",
+    [
+        "0",
+        "-1",
+        "65",
+        "2.5",
+        "invalid",
+        "9",
+        "18446744073709551616",
+        "18446744073709551617",
+    ],
+)
+def test_macos_setup_rejects_invalid_caps_before_installation(
+    tmp_path: pathlib.Path, jobs: str
+) -> None:
+    result, brew_capture, resource_capture = _macos_setup_resource_preflight(
+        tmp_path, 8, {"TP_HOST_JOBS": jobs}
+    )
+    assert result.returncode == 2
+    assert "TP_HOST_JOBS" in result.stderr
+    assert not brew_capture.exists()
+    assert not resource_capture.exists()
+
+
+@pytest.mark.parametrize("workers", ["18446744073709551616", "18446744073709551617"])
+def test_macos_setup_rejects_huge_ui_counts_before_installation(
+    tmp_path: pathlib.Path, workers: str
+) -> None:
+    result, brew_capture, resource_capture = _macos_setup_resource_preflight(
+        tmp_path, 8, {"TP_HOST_JOBS": "1", "TP_UI_WORKERS": workers}
+    )
+    assert result.returncode == 2
+    assert "TP_UI_WORKERS" in result.stderr
+    assert not brew_capture.exists()
+    assert not resource_capture.exists()
+
+
+def test_macos_setup_retains_explicit_parallel_environment(
+    tmp_path: pathlib.Path,
+) -> None:
+    preserved = {
+        "CARGO_BUILD_JOBS": "1",
+        "CMAKE_BUILD_PARALLEL_LEVEL": "1",
+        "RAYON_NUM_THREADS": "1",
+        "RUST_TEST_THREADS": "1",
+        "MAKEFLAGS": "-j1",
+    }
+    result, _, resource_capture = _macos_setup_resource_preflight(
+        tmp_path,
+        8,
+        {"TP_HOST_JOBS": "2", "TP_PRESERVE_PARALLEL_ENV": "1", **preserved},
+    )
+    assert result.returncode == 73, result.stderr
+    exported = dict(
+        line.split("=", 1)
+        for line in resource_capture.read_text(encoding="utf-8").splitlines()
+    )
+    assert exported["TP_HOST_JOBS"] == "2"
+    assert all(exported[key] == value for key, value in preserved.items())
+
+
+def test_macos_mkimage_command_uses_validated_job_cap(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Execute the maintained build command against a fake make executable."""
+    command = re.search(
+        r'(?m)^    "\$\{GNU_MAKE\}"[^\n]*\\\n[^\n]* tools-only$',
+        _read(MACOS_SETUP),
+    )
+    assert command is not None
+    make = tmp_path / "gmake"
+    capture = tmp_path / "make-arguments.txt"
+    make.write_text(
+        '#!/bin/sh\nprintf "%s\\n" "$@" > "$MAKE_CAPTURE"\n',
+        encoding="utf-8",
+    )
+    make.chmod(0o755)
+    env = os.environ.copy()
+    env.update(
+        TP_HOST_JOBS="2",
+        TP_UI_WORKERS="1",
+        TP_ALLOW_OVERSUBSCRIBE="0",
+        TP_PRESERVE_PARALLEL_ENV="0",
+        GNU_MAKE=str(make),
+        UBOOT_SNAPSHOT=str(tmp_path / "snapshot"),
+        UBOOT_BUILD=str(tmp_path / "build"),
+        MAKE_CAPTURE=str(capture),
+    )
+    subprocess.run(
+        [
+            "bash",
+            "-c",
+            'source "$1"\ntp_detect_logical_cpus() { echo 8; }\n'
+            "tp_configure_resource_limits\n" + command.group(0),
+            "macos-mkimage-resource-test",
+            str(RESOURCE_HELPER),
+        ],
+        cwd=tmp_path,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert capture.read_text(encoding="utf-8").splitlines() == [
+        "-C",
+        str(tmp_path / "snapshot"),
+        f"O={tmp_path / 'build'}",
+        "-j2",
+        "tools-only",
+    ]
 
 
 def test_repository_venv_is_locked_bounded_and_shared() -> None:

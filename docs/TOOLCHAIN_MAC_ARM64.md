@@ -143,6 +143,20 @@ source "$HOME/.cargo/env"
 source .venv/bin/activate
 ```
 
+Setup applies the shared resource limits before installing packages or building
+tools. `TP_HOST_JOBS` defaults to half the detected logical CPUs, rounded up and
+capped at six jobs, with one job on hosts with one or two CPUs. Set it to an
+integer from 1 through 64. For example, run
+`TP_HOST_JOBS=2 ./toolchain/setup_macos_arm64.sh`.
+A value above the detected CPU count requires `TP_ALLOW_OVERSUBSCRIBE=1`.
+
+The default also sets `CARGO_BUILD_JOBS`, `CMAKE_BUILD_PARALLEL_LEVEL`,
+`RAYON_NUM_THREADS`, `RUST_TEST_THREADS` and `MAKEFLAGS` from that cap. Set
+`TP_PRESERVE_PARALLEL_ENV=1` to retain existing values of those variables. The
+shared helper validates `TP_UI_WORKERS` between one and `TP_HOST_JOBS`, defaulting
+to at most two workers. The `mkimage` build always uses the validated
+`TP_HOST_JOBS` value for its explicit make job count.
+
 It uses Homebrew only for the declared host packages and CPython base, installs
 the pinned Rust toolchain and components, verifies and extracts the official Arm
 GNU archive, recreates the dedicated hash-locked seL4 Python environment, and

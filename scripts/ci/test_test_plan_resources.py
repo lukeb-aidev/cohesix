@@ -102,6 +102,61 @@ class TestPlanResourceTests(unittest.TestCase):
         self.assertEqual(accepted.returncode, 0, accepted.stderr)
         self.assertEqual(accepted.stdout, "8\n")
 
+    def test_large_counts_are_rejected_before_shell_arithmetic(self) -> None:
+        for variable in ("TP_HOST_JOBS", "TP_UI_WORKERS"):
+            for value in ("18446744073709551616", "18446744073709551617"):
+                with self.subTest(variable=variable, value=value):
+                    environment = {
+                        "TP_HOST_JOBS": "1",
+                        "TP_UI_WORKERS": "1",
+                        "TP_ALLOW_OVERSUBSCRIBE": "1",
+                        variable: value,
+                    }
+                    result = self.run_shell(
+                        "tp_detect_logical_cpus() { printf '4\\n'; }; "
+                        "tp_configure_resource_limits",
+                        environment=environment,
+                    )
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(variable, result.stderr)
+
+    def test_oversubscription_cannot_exceed_the_absolute_job_bound(self) -> None:
+        result = self.run_shell(
+            "tp_detect_logical_cpus() { printf '4\\n'; }; "
+            "tp_configure_resource_limits",
+            environment={
+                "TP_ALLOW_OVERSUBSCRIBE": "1",
+                "TP_HOST_JOBS": "65",
+            },
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("integer from 1 through 64", result.stderr)
+
+    def test_explicit_oversubscription_allows_the_valid_boundary(self) -> None:
+        result = self.run_shell(
+            "tp_detect_logical_cpus() { printf '4\\n'; }; "
+            "tp_configure_resource_limits; "
+            "printf '%s %s %s %s\\n' "
+            '\"$TP_HOST_JOBS\" \"$TP_UI_WORKERS\" '
+            '\"$CARGO_BUILD_JOBS\" \"$MAKEFLAGS\"',
+            environment={
+                "TP_ALLOW_OVERSUBSCRIBE": "1",
+                "TP_HOST_JOBS": "64",
+                "TP_UI_WORKERS": "64",
+            },
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "64 64 64 -j64\n")
+
+    def test_ui_workers_cannot_exceed_the_host_job_limit(self) -> None:
+        result = self.run_shell(
+            "tp_detect_logical_cpus() { printf '4\\n'; }; "
+            "tp_configure_resource_limits",
+            environment={"TP_HOST_JOBS": "2", "TP_UI_WORKERS": "3"},
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("between 1 and TP_HOST_JOBS=2", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,16 @@ Usage: toolchain/setup_macos_arm64.sh [--skip-venv]
 Install the pinned Cohesix host, seL4 profile, Rust, and QEMU dependencies on
 macOS 26 or later on Apple Silicon. By default the script also creates the
 repository .venv and installs the Cohesix Python client.
+
+Resource environment:
+  TP_HOST_JOBS             Build jobs, 1..64 (default: half the logical CPUs,
+                           rounded up and capped at 6; 1 on one or two CPUs).
+  TP_ALLOW_OVERSUBSCRIBE=1  Permit TP_HOST_JOBS above the detected CPU count.
+  TP_PRESERVE_PARALLEL_ENV=1
+                           Retain existing Cargo/CMake/Rayon/test-thread limits
+                           and MAKEFLAGS. Defaults use TP_HOST_JOBS.
+  TP_UI_WORKERS            Shared helper worker bound, 1..TP_HOST_JOBS
+                           (default: at most 2).
 EOF
 }
 
@@ -81,6 +91,9 @@ RUST_TOOLCHAIN_VERSION="1.97.1"
 RUST_TARGET="aarch64-unknown-none"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# shellcheck source=scripts/ci/test_plan_resources.sh
+source "${REPO_ROOT}/scripts/ci/test_plan_resources.sh"
+tp_configure_resource_limits
 SETUP_REPO_VENV="${SCRIPT_DIR}/setup_repo_venv.sh"
 TOOLCHAIN_ROOT="${REPO_ROOT}/out/toolchain"
 COMPILER_RELEASE="15.2.Rel1"
@@ -424,7 +437,7 @@ HOSTCFLAGS="-I${OPENSSL_PREFIX}/include" \
 HOSTLDFLAGS="-L${OPENSSL_PREFIX}/lib" \
 HOSTLDLIBS="${OPENSSL_HOST_LDLIBS}" \
     "${GNU_MAKE}" -C "${UBOOT_SNAPSHOT}" O="${UBOOT_BUILD}" \
-        -j"$(sysctl -n hw.logicalcpu)" tools-only
+        -j"${TP_HOST_JOBS}" tools-only
 if [[ ! -x "${MKIMAGE}" ]]; then
     echo "Pinned mkimage build failed: ${MKIMAGE} is missing." >&2
     exit 1
