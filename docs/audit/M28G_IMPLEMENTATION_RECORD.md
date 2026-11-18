@@ -1777,3 +1777,25 @@ Deliverables: A bounded maintained diagnostic workflow repair, focused host
 evidence and independent review. The earlier document-only pipeline override
 does not create proof for this implementation change. Remaining merge,
 production, parity, hardware, package and named-owner release gates stay open.
+
+### Current build-script audit bindings
+
+The first workspace test run on `c08096d6` stopped in the Rust audit's
+repository contract test. Formatting, Clippy and the workspace build check
+had passed. The audit expected the root-task build script from before the
+timestamp dependency repair. The original failure and logs retain their
+source identity.
+
+Reviewed the exact changes from `9d8d2f53` to `c60ae43b`. The build
+script still calls the same output and marker writers. The helper keeps
+the configured stamp verbatim and formats the fallback with the same
+UTC offset and fractional precision. Its changes add no output paths or
+generator inputs. Updated the current build script's SHA-256 in its six
+generated include contracts and its build-script contract, and updated the
+helper's current SHA-256. The scanner and its baseline carry the same exact
+bindings. Historical digests, contract paths and all risk ceilings are
+retained. AI assistance was used for the recovery and validation.
+
+The change affects build assurance. It does not change the host CLI, SDK,
+REST contract, runtime artifact inputs or benchmark workloads. The audit
+unit suite and canonical risk ratchet verify the repaired bindings.

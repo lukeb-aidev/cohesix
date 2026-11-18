@@ -51,21 +51,21 @@ vendored_dependency_contracts = ["fuser:third_party/fuser:3716332d54f07813b1ce11
 out_dir_generator_contracts = [
   "crates/sel4-sys/src/lib.rs:bindings.rs:crates/sel4-sys/build.rs:f4f8758ff681abf47e1f3498ee2d0318bf6ee86332befe5add7737cf1b279112:3e92c6248fd14a2bedd425108e6b31a4b41798ebc311df14c7afebeedf642b20",
   "crates/sel4-sys/src/lib.rs:sel4_config_consts.rs:crates/sel4-sys/build.rs:f4f8758ff681abf47e1f3498ee2d0318bf6ee86332befe5add7737cf1b279112:3e92c6248fd14a2bedd425108e6b31a4b41798ebc311df14c7afebeedf642b20",
-  "apps/root-task/src/lib.rs:built_info.rs:apps/root-task/build.rs:8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
-  "apps/root-task/src/hal/pi4_wifi.rs:pi4_wifi_firmware.rs:apps/root-task/build.rs:8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
-  "apps/root-task/src/hal/driver_task.rs:pi4_driver_runtime_payload.rs:apps/root-task/build.rs:8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
-  "apps/root-task/src/console_network_service.rs:console_network_image_identity.rs:apps/root-task/build.rs:8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
-  "apps/root-task/src/ninedoor_service.rs:ninedoor_image_identity.rs:apps/root-task/build.rs:8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
-  "apps/root-task/src/hal/worker_image.rs:worker_image_identity.rs:apps/root-task/build.rs:8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
+  "apps/root-task/src/lib.rs:built_info.rs:apps/root-task/build.rs:a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
+  "apps/root-task/src/hal/pi4_wifi.rs:pi4_wifi_firmware.rs:apps/root-task/build.rs:a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
+  "apps/root-task/src/hal/driver_task.rs:pi4_driver_runtime_payload.rs:apps/root-task/build.rs:a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
+  "apps/root-task/src/console_network_service.rs:console_network_image_identity.rs:apps/root-task/build.rs:a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
+  "apps/root-task/src/ninedoor_service.rs:ninedoor_image_identity.rs:apps/root-task/build.rs:a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
+  "apps/root-task/src/hal/worker_image.rs:worker_image_identity.rs:apps/root-task/build.rs:a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
 ]
 build_script_contracts = [
   "apps/pi4-driver-runtime/build.rs:f424066cecefb6ec3c2a974f47bde52785451b77d48ab0dd31fefc46ac8afec9:aa98e6fd87c6a6a72ccc01ff5332d068dc42cb30e6d95c0147ed27d7180a7975",
-  "apps/root-task/build.rs:8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
+  "apps/root-task/build.rs:a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d:1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
   "apps/swarmui/build.rs:e0a9efd6ecb57cc364e3a6fcc89fb426b0af3d78de06df3129ae49104102fd19:63a93c0d7a560f4f9b4f76bf6a535f74cf0a3e811cce37779370e45346ef5d9a",
   "crates/sel4-sys/build.rs:f4f8758ff681abf47e1f3498ee2d0318bf6ee86332befe5add7737cf1b279112:3e92c6248fd14a2bedd425108e6b31a4b41798ebc311df14c7afebeedf642b20",
 ]
 build_script_input_contracts = [
-  "apps/root-task/build_support.rs:4bee303fb82ba4412c68c47d1674edc790ed978dab086176aed0a9eba00c9134:60908d93a4131cdb388fdd5d1d857abdf00e66d1ede30be26ab40c4755fbde6b",
+  "apps/root-task/build_support.rs:778b866554548fdf0cbf4e32d9e692255ffc9b8ca1774f6e811363a60738befb:60908d93a4131cdb388fdd5d1d857abdf00e66d1ede30be26ab40c4755fbde6b",
 ]
 current_only_build_tool_contracts = [
   "crates/cargo-build-directive/Cargo.toml:b3e346271ee20abb30f92811adcc0c3eb63fce5aeef5edf88cb4bb06a5529fd4:absent@cf8f9ee30",

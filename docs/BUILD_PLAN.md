@@ -14137,8 +14137,9 @@ Inputs: Retained failed 9d8d2f53 Stage 05; RUSTSEC-2026-0523, RUSTSEC-2026-0524,
 Changes:
   - Cargo.lock — select compatible patched quinn-proto and quinn-udp versions through Cargo and review all resolver changes.
   - apps/root-task/Cargo.toml, build.rs and build_support.rs — replace the chrono build dependency with the already selected time library; preserve lazy overrides, UTC offset, fractional precision and shared BUILD identity.
+  - tools/rust-risk-audit/src/main.rs and docs/audit/rust_risk_baseline.toml — bind the reviewed current build script and helper bytes in both audit authorities, retaining historical digests and all risk ceilings.
   - docs/audit/M28G_IMPLEMENTATION_RECORD.md — record the scoped compatibility review, actual validation and unchanged open release gates.
-Commands: cargo test --locked -p root-task --no-default-features --test linker_script_classifier; cargo test --locked -p cargo-build-directive; focused Pi image/marker host tests; cargo audit; cargo deny check advisories; scripts/check-generated.sh; changed-path target compilation and complete merge/release requirements when admitted by TEST_PLAN.
+Commands: cargo test --locked -p root-task --no-default-features --test linker_script_classifier; cargo test --locked -p cargo-build-directive; cargo test --locked -p rust-risk-audit; scripts/ci/rust_risk_gate.sh; focused Pi image/marker host tests; cargo audit; cargo deny check advisories; scripts/check-generated.sh; changed-path target compilation and complete merge/release requirements when admitted by TEST_PLAN.
 Checks: No advisory ignore, risk-policy weakening or feature removal. Fixed timestamp and override cases preserve exact marker semantics. Host-only date formatting remains outside the target runtime; target elapsed clocks and GENET logic are unchanged. Old results retain their original identities; the owner-approved documentation delta does not admit later code changes.
 Deliverables: Scoped repair, current advisory results, affected host/build/image evidence and independent review. This task is In Progress; physical, pressure, installer and assembled-release acceptance remain separate.
 

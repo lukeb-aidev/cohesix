@@ -72,42 +72,42 @@ const OUT_DIR_INCLUDE_CONTRACTS: [(&str, &str, &str, &str, &str); 8] = [
         "apps/root-task/src/lib.rs",
         "built_info.rs",
         "apps/root-task/build.rs",
-        "8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14",
+        "a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d",
         "1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
     ),
     (
         "apps/root-task/src/hal/pi4_wifi.rs",
         "pi4_wifi_firmware.rs",
         "apps/root-task/build.rs",
-        "8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14",
+        "a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d",
         "1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
     ),
     (
         "apps/root-task/src/hal/driver_task.rs",
         "pi4_driver_runtime_payload.rs",
         "apps/root-task/build.rs",
-        "8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14",
+        "a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d",
         "1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
     ),
     (
         "apps/root-task/src/console_network_service.rs",
         "console_network_image_identity.rs",
         "apps/root-task/build.rs",
-        "8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14",
+        "a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d",
         "1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
     ),
     (
         "apps/root-task/src/ninedoor_service.rs",
         "ninedoor_image_identity.rs",
         "apps/root-task/build.rs",
-        "8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14",
+        "a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d",
         "1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
     ),
     (
         "apps/root-task/src/hal/worker_image.rs",
         "worker_image_identity.rs",
         "apps/root-task/build.rs",
-        "8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14",
+        "a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d",
         "1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
     ),
 ];
@@ -119,7 +119,7 @@ const BUILD_SCRIPT_CONTRACTS: [(&str, &str, &str); 4] = [
     ),
     (
         "apps/root-task/build.rs",
-        "8b70f0ab92bbc18c4e63b25aedabd6527ab448d056f1eacd7fded42125463b14",
+        "a42832980c7e004225c98af6fb99ffb5eccc80559f1d2d22123102dba5a85e3d",
         "1f84446ecca892a1f879fadb5f682ac073bfb302f617380cd37b831062488521",
     ),
     (
@@ -135,7 +135,7 @@ const BUILD_SCRIPT_CONTRACTS: [(&str, &str, &str); 4] = [
 ];
 const BUILD_SCRIPT_INPUT_CONTRACTS: [(&str, &str, &str); 1] = [(
     "apps/root-task/build_support.rs",
-    "4bee303fb82ba4412c68c47d1674edc790ed978dab086176aed0a9eba00c9134",
+    "778b866554548fdf0cbf4e32d9e692255ffc9b8ca1774f6e811363a60738befb",
     "60908d93a4131cdb388fdd5d1d857abdf00e66d1ede30be26ab40c4755fbde6b",
 )];
 const CURRENT_ONLY_BUILD_TOOL_CONTRACTS: [(&str, &str); 2] = [
