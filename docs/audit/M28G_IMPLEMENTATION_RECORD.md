@@ -1799,3 +1799,63 @@ retained. AI assistance was used for the recovery and validation.
 The change affects build assurance. It does not change the host CLI, SDK,
 REST contract, runtime artifact inputs or benchmark workloads. The audit
 unit suite and canonical risk ratchet verify the repaired bindings.
+
+## 1.2.1 direct GENET comparison, 10 December 2026
+
+Title/ID: `m28g-release-1.2.1-qualification`.
+
+Milestone: 28g / Installation, Integrated User Qualification and Release B.
+
+Goal: Compare the wired performance of the maintenance candidate and the
+shipped 1.2.0 image on the same Pi 4 and Jetson Ethernet link.
+
+Inputs: Candidate source `37593926e051cf736052952294e1f118f3e096f2`,
+RAM image ID `6c11e07f5377c13c2d667e5c8be61503fa0ad526a04739aca59b5192881dee4c`.
+The 1.2.0 SD image ID was `f59286067908af25092adef3ffb93e40b7967ed4c39c13a22a2d46479bfc8b90`.
+The historical first-session summary supplied one independent 1.2.0 boot.
+All three December measurements used the same Jetson boot and the same
+1 Gbit/s full-duplex direct link with the gateway inactive.
+
+Changes: Added measured results to the release record. The candidate used
+the strict Pi production manifest, evaluation-only role credentials, and the
+1.2.0 public CAS verifier. The Pi booted the same candidate twice through
+Jetson TFTP. Both boots verified the image, DTB and driver-runtime archive by
+CRC32 before and after the U-Boot reset, followed by the exact serial BUILD.
+The loader used volatile settings. The 1.2.0 SD recovery card stayed intact.
+An earlier transfer stopped on a host-side CRC receipt field mismatch before
+candidate handoff. Its failure record is retained. The loader correction
+changed host bookkeeping only.
+
+Commands: `scripts/pi4-image-build.sh` staged the selected Pi manifest without
+a flash option. After a 130-second passive settle on each new boot, the Jetson
+ran `scripts/rest_perf_harness.py --mode raw --raw-requests 1024 --tcp-host
+192.168.10.50 --tcp-port 31337 --benchmark-target pi4 --benchmark-transport
+genet --timeout 10 --no-qemu --no-gateway`. The reference harness SHA-256 was
+`dc61475db3320f86169b6cf6766db457e16b912eed53f0374e0c081db311a487`. Its only difference from the maintenance
+source was CLI help text.
+
+Checks: Each first session completed all 1,024 unpaced sequential requests
+on a single connection with zero application retries and zero reconnects.
+Throughput includes connect through QUIT/EOF. PING p95 uses the nearest-rank
+sample. The release requires at least 600 requests/s and p95 at most 5 ms on
+each of two candidate boots.
+
+| Image and first session | Requests/s | PING p95 (ms) | Raw summary SHA-256 |
+| --- | ---: | ---: | --- |
+| 1.2.0 SD, 8 November | 139.11 | 10.041 | `3e54d785b6df347edd8b4514c0c4eb6e158f1d95c9640a5eb4c05eb35c9b6f78` |
+| 1.2.0 SD, 10 December | 99.31 | 10.055 | `73734261dd73be762301ab4f1ad5960db58d4a6ed7a31830079eaffe88428cad` |
+| 1.2.1 RAM, first boot | 106.58 | 10.261 | `3ebb01aad25a404bbf86c41efbfb42a40a922b950a4947647c2ef182dc129529` |
+| 1.2.1 RAM, second boot | 125.68 | 10.061 | `9744bf4eae3e0c5c3de5a7f5164341a1a3b8ea1922917fd13c7c1d3ef2bd390e` |
+
+The candidate met the wired floor on 0 of two boots. Against the December SD
+control, candidate throughput changed by +7.33% and +26.56%.
+PING p95 changed by +0.206 ms and +0.006 ms.
+The whole-image comparison cannot attribute a change to seL4 or the GENET
+driver individually.
+
+Deliverables: The sealed comparison record has SHA-256
+`95f5387c63b5f7f727cbb8a631ad859d8629b065c0b5dc8708f19ddde0afa289`. Private receipts retain each
+boot, raw sample array, host identity and transfer checks. AI assistance
+covered the build, bench operation and receipt verification. The candidate
+remained running in RAM after the second measurement. Release publication
+awaits the applicable gates and assembled review.
