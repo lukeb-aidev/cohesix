@@ -1859,3 +1859,53 @@ boot, raw sample array, host identity and transfer checks. AI assistance
 covered the build, bench operation and receipt verification. The candidate
 remained running in RAM after the second measurement. Release publication
 awaits the applicable gates and assembled review.
+
+## 1.2.1 packaged installation and HDMI verification, 11 December 2026
+
+Title/ID: m28g-release-1.2.1-qualification
+
+Milestone: M28g release factory, 1.2.1 maintenance qualification.
+
+Goal: Verify the packages delivered to Apple Silicon Mac, Jetson ARM64 Linux
+and Raspberry Pi 4 against the qualified source.
+
+Inputs: Source `37593926e051cf736052952294e1f118f3e096f2`, the three frozen
+archives and the native installers signed by the existing publishers.
+The preceding two-boot GENET comparison and same-Jetson KVM comparison retain
+their original workload and source identities.
+
+Changes: Added the three delivered archive trees and tarballs, Mac installer,
+Debian packages, publisher manifests and public installation notes. The previous
+Debian manifest and detached signature are also available under versioned 1.2.0
+names. The release notes inside each frozen archive reflect its assembly date.
+
+Commands: The canonical `scripts/release_qualify.py` host, media, pi4, installer
+and verify actions covered the two native hosts, physical Pi and delivered files.
+
+Checks: Both portable host checks passed. The Mac installer matched 216
+installed files and the two Jetson packages matched 252 installed files.
+All 79,691,776 distributed SD image bytes passed physical readback. Serial
+captured the exact build marker and console-ready line after the Pi saved wired
+DHCP and restarted. The Mac archive's authenticated client completed the boot
+smoke through the Jetson to the directly attached Pi.
+
+The initial HDMI capture showed colour bars and the Pi reported an unavailable
+framebuffer. With the USB receiver streaming raw YUY2 at 640×480 and 30 fps
+across a diagnostic restart, the Pi produced visible boot and runtime text and
+reported a completed display-driver operation. These are USB capture dimensions.
+The HDMI wire timing was unmeasured. No performance benchmark was repeated
+during installer or display verification.
+
+Deliverables: The five-part factory result covered the three archive hashes
+below and the native package receipts. The earlier high-pressure preflight's
+fault-class discrepancy remains recorded independently of the owner's
+acceptance of the same-Jetson performance. AI assistance covered packaging,
+installation, bench operation and evidence verification.
+
+| Distributed archive | SHA-256 |
+| --- | --- |
+| Cohesix-1.2.1-MacOS.tar.gz | `b1cf2dcec1167df50aca62fc0132f72105fcf2706ec1d45e207403adc9a39ab5` |
+| Cohesix-1.2.1-linux.tar.gz | `9e16c44e6647fe8e5edfc82aec1f22e770efec9973660e6d947cd743288f77c7` |
+| Cohesix-1.2.1-Pi4.tar.gz | `e1963d0d6534db60ca0991de0b51c515a2957d04a2bd761ac3e92cc27480a468` |
+
+The exact five-part factory receipt has SHA-256 `145cd8a7d77517fad499494fb2d294ba846cf9d0432ef98348814430c5c0482e`.

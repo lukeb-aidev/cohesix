@@ -44,7 +44,7 @@
   },
   "enabled": true,
   "http_path": "/mcp",
-  "provider_graph_sha256": "b80d41e3d2052ddf0d7fe00ca9a698aa3c8298d9f14390fb18e0738322410c26",
+  "provider_graph_sha256": "5965781bf7d04bb640b8bf946178d3c51261a819b3c8a7bcb9050143dc102ed4",
   "resolved_manifest_sha256": "1834c49a54411def35cf9fc9727cec479d996d4598d082790fa7ee22c90c6aa8",
   "resources": [
     {

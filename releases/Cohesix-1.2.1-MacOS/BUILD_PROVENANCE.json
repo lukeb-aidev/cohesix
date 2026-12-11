@@ -1,0 +1,155 @@
+{
+  "artifact_id": "sha256:0f07b87a89780b9e529b39249404d0e0b60227e6b1dec859cffbc5e6bda43eec",
+  "assembly_mode": "tested-artifacts",
+  "files": {
+    "bin/cas-tool": {
+      "sha256": "sha256:70eb46adc270e1feb6f54b2558322198db24ce0a1b81f13bad538556dfc05dfd",
+      "size": 2174080
+    },
+    "bin/coh": {
+      "sha256": "sha256:8c3caea56f4247b0103f6dd8b3ec7d97ebfef7e9e4baddb1d5e09cea940e99c9",
+      "size": 7303824
+    },
+    "bin/cohsh": {
+      "sha256": "sha256:1c25b55ff5b564cb63f06c7343f25c74fea170f284398f81967918b3198e2169",
+      "size": 4079856
+    },
+    "bin/gpu-bridge-host": {
+      "sha256": "sha256:d1fab910de251fe696729dce594cd14526edd5bb3fa16433d0d1c9a7f718552d",
+      "size": 3495296
+    },
+    "bin/hive-gateway": {
+      "sha256": "sha256:0c096634922e869fd25cd4dca1e0799066e462705365f1d4eab0f29c96a9b2ec",
+      "size": 5303760
+    },
+    "bin/host-sidecar-bridge": {
+      "sha256": "sha256:e48b952d0d99c4ab60bdec8dcc9f437302af6a8403d304181105eff6d8997614",
+      "size": 5886800
+    },
+    "bin/host-ticket-agent": {
+      "sha256": "sha256:3063196cfff3e3263a62dd0f19df4a0d5f6429188f305e605d887ce2af0234f2",
+      "size": 6767408
+    },
+    "bin/swarmui": {
+      "sha256": "sha256:735ba94134f6366624795e3075bfd056099bbd525387fc17fbc308d0d8d41de5",
+      "size": 13390544
+    },
+    "configs/generated/a2a_catalogue.json": {
+      "sha256": "sha256:a433c3f704e6f6bbf688de9b3b582d371b36c1af8e023a20dbd757b69293bd93",
+      "size": 1329
+    },
+    "configs/generated/cas_manifest_template.json": {
+      "sha256": "sha256:38d45bad2c2dd1b982504db0d3bef68d7869088b0198dc9b5d1fc5509337c0fb",
+      "size": 390
+    },
+    "configs/generated/cas_manifest_template.json.sha256": {
+      "sha256": "sha256:3ce4be079252aacbe0043ed0598649b92294f221d63b155ca2fe1d8fb9c058e4",
+      "size": 207
+    },
+    "configs/generated/cas_verification_key.hex": {
+      "sha256": "sha256:6c4d0f1c6d4e07ffe4b6ab1e71fc1fde00c54bd1f881760a035360d7846ae00b",
+      "size": 65
+    },
+    "configs/generated/coh_policy.toml": {
+      "sha256": "sha256:b19978377e3ca0ebb8e1f211622dd3986576e2e2508ab270f142276e779075ad",
+      "size": 1109
+    },
+    "configs/generated/coh_policy.toml.sha256": {
+      "sha256": "sha256:1716e29f12f4eea00d7c23c361451690d78f1a3907dc317a287ce037c7d4f9fb",
+      "size": 185
+    },
+    "configs/generated/cohesix_python_pi4_production.json": {
+      "sha256": "sha256:8afcb8ec1f94ca7cc7d4b3bf112dd054f9fcecd70c18d15a024913e87ea5a58b",
+      "size": 4990
+    },
+    "configs/generated/cohesix_python_qemu_smp_production.json": {
+      "sha256": "sha256:0d649966b21002c92ffb77b06c6bbcc71f4f19246ae5e720aa6f947e2ef99d05",
+      "size": 4991
+    },
+    "configs/generated/cohsh_policy.toml": {
+      "sha256": "sha256:abc68373968a76b1474e8251c1f9f367347cae803ded33e506b9a187294fd6be",
+      "size": 630
+    },
+    "configs/generated/cohsh_policy.toml.sha256": {
+      "sha256": "sha256:4e670709120f2f7f876ee76f34ad984d714dad91e6f1b90f9ce6fdbfbf421a90",
+      "size": 189
+    },
+    "configs/generated/cuda_recipe.json": {
+      "sha256": "sha256:809dea5a13dc503bbc40a6d1383f555a1d02431a7fd828e8312627e4ed4710a0",
+      "size": 1610
+    },
+    "configs/generated/host_integration_dependency.json": {
+      "sha256": "sha256:e18bab11c913d09ad1341c9e64cb53a43aeab02539968fa4410711a29e842ccc",
+      "size": 386235
+    },
+    "configs/generated/implementation_surface_inventory.json": {
+      "sha256": "sha256:bc8cf39c9f97ec4a65838380db8fa574fce1dc117b658fb8f3b76db79f66568e",
+      "size": 683592
+    },
+    "configs/generated/mcp_catalogue.json": {
+      "sha256": "sha256:b4c08e5e3665caa20890788daea0fcfde2fcd215ea6b4f52b48f863d80aeec66",
+      "size": 19801
+    },
+    "configs/generated/provider_registry.json": {
+      "sha256": "sha256:67b3d8a40d01e11fe2cd301a660be6f489421cefc856bcc5624d7b6aa6648463",
+      "size": 321295
+    },
+    "configs/generated/root_task_resolved.json": {
+      "sha256": "sha256:9fcfa2ff6ccf268869faf2601034e99e0300559e73ce0b5c35ce28e7a48c2fc3",
+      "size": 300147
+    },
+    "configs/generated/root_task_resolved.json.sha256": {
+      "sha256": "sha256:932ab234537dee77655e5efb66065d8c07269cc033051cf691f78c7c0f67d115",
+      "size": 201
+    },
+    "configs/generated/root_task_topology.json": {
+      "sha256": "sha256:4a98951737ac534c745696e71515803e9445bee44c8cacd51d4377740ef983bc",
+      "size": 304777
+    },
+    "configs/generated/swarmui_defaults.toml": {
+      "sha256": "sha256:0e165611d54377c21d6fb29ce5d04ddc9e458fb05ce67e054088c3b64a784e28",
+      "size": 1417
+    },
+    "configs/generated/swarmui_defaults.toml.sha256": {
+      "sha256": "sha256:81e65d0b5f268d1912566ecc024abea0c462b5ecaee23ac78af52ca92062c5d1",
+      "size": 197
+    },
+    "configs/generated/use_case_evidence.json": {
+      "sha256": "sha256:ab160680a02389c28d056fa08d4d87d1effb157e1b1ca4f0df33b9823beb4dc2",
+      "size": 33362
+    },
+    "image/cohesix-system.cpio": {
+      "sha256": "sha256:1c0d84b3b4c1d17da73066dd605d03bcf9ff30cfdac98661f9f38f01eca9a4e6",
+      "size": 153088
+    },
+    "image/elfloader": {
+      "sha256": "sha256:2d91febf30ff1ec8b1df860b4f2d946a0d1e414da3888a00e39031cba87120e3",
+      "size": 9717816
+    },
+    "image/kernel.elf": {
+      "sha256": "sha256:b623cf413bc94672bdd5e6a17ead89db96c100ca1c0dbabd8b7b2c075a555dbe",
+      "size": 173328
+    },
+    "image/manifest.json": {
+      "sha256": "sha256:9fc75ef2ab491ad7251fc90b6f5c83e50bbbe0e71788ffdf0b7419d137a55b9e",
+      "size": 6410
+    },
+    "image/rootserver": {
+      "sha256": "sha256:93d56de517eecd632dc7a650140b5449fd8adea0ec4955789051452937170769",
+      "size": 10217128
+    },
+    "resources/keys/cas_verification_key.hex": {
+      "sha256": "sha256:6c4d0f1c6d4e07ffe4b6ab1e71fc1fde00c54bd1f881760a035360d7846ae00b",
+      "size": 65
+    }
+  },
+  "host": "macos",
+  "packaging_is_target_acceptance": false,
+  "result_sha256": "sha256:9d82d9608d1ef1a2ca818c98f1d0def80f2fada6142d37d38bc5c4bdf5a16844",
+  "schema": "cohesix-release-build-provenance/v1",
+  "sel4_profile": "qemu_smp_production",
+  "source_commit": "37593926e051cf736052952294e1f118f3e096f2",
+  "source_digest": "sha256:186a2e1ebc0b581a9c7bc36f878fcd38a3dd3029dea2ea2f471aefc684f67bb4",
+  "test_status": "RECORDED_TCP_PASS",
+  "timer_clock_hz": 24000000
+}

@@ -1,0 +1,43 @@
+{
+  "binding": "JSONRPC",
+  "bounds": {
+    "concurrent_requests": 16,
+    "request_bytes": 8192,
+    "response_bytes": 16384,
+    "stream_events": 64,
+    "stream_interval_ms": 500,
+    "stream_seconds": 30
+  },
+  "card_path": "/.well-known/agent-card.json",
+  "enabled": true,
+  "http_path": "/a2a",
+  "provider_graph_sha256": "204744c9b965ac7973f0f61aa255f6e0a7a89868225a0daf7d07e506ae6eb71b",
+  "resolved_manifest_sha256": "02a55cdcc3d3ce5948fae04d177f2416534df0b55907a36b27543d399ea2683e",
+  "revision": "0.3.0",
+  "schema": "cohesix-a2a-catalogue/v1",
+  "sdk_client": "a2a-sdk==0.3.26",
+  "skills": [
+    {
+      "action": "gpu.workload.submit",
+      "authority_path": "/host/tickets/spec",
+      "correlation_fields": [
+        "ticket_id",
+        "subject_id",
+        "action_id",
+        "idempotency_key",
+        "writer_epoch",
+        "evidence_id"
+      ],
+      "description": "Submit one selected standing job; inspect the original admission for native outcome and evidence. A task state is not a provider verification receipt.",
+      "id": "gpu.workload.submit",
+      "intent_schema_ref": "host-ticket/v2",
+      "name": "CUDA selected job",
+      "receipt_schema_ref": "unavailable",
+      "status_path": "/host/tickets/status",
+      "tags": [
+        "cohesix",
+        "durable-job"
+      ]
+    }
+  ]
+}

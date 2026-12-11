@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "b1cf2dcec1167df50aca62fc0132f72105fcf2706ec1d45e207403adc9a39ab5",
+  "host": "macos",
+  "notarization_id": "e55bf643-02ff-43f2-ba74-b69203be15a0",
+  "package": "Cohesix-1.2.1-MacOS.pkg",
+  "package_sha256": "1825c984f4b1fc2e1c7a45302e71428db0a7ffd571e7da0e5f13da52c06d3a08",
+  "schema": "cohesix-m28g-installers/v1",
+  "source_commit": "37593926e051cf736052952294e1f118f3e096f2",
+  "state": "built-signed-notarized-unqualified",
+  "team_id": "KB88FQXUX2",
+  "version": "1.2.1"
+}

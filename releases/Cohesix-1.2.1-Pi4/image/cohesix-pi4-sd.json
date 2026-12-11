@@ -1,0 +1,175 @@
+{
+  "boot_identity": {
+    "build_id": "1ce82d40f7a392ec8ec9d14c18a7c594832cc6491c70469509dc9f92992af81d",
+    "build_marker": "[BUILD] 37593926e051 2026-12-10T09:48:46Z image-id=6c11e07f5377c13c2d667e5c8be61503fa0ad526a04739aca59b5192881dee4c features=[kernel:1 bootstrap-trace:1 serial-console:1 net:1 net-console:1 qemu-driver-task-smoke:0]",
+    "build_marker_sha256": "df84e56e06c5084d7475ce96ad8434810d38acae3188d50c8abdf831ea53cc0c",
+    "build_timestamp": "2026-12-10T09:48:46Z",
+    "ctime_ns": 1796896292317851363,
+    "device": 16777231,
+    "embedded_git_commit": "37593926e051",
+    "git_commit": "37593926e051cf736052952294e1f118f3e096f2",
+    "image_id": "6c11e07f5377c13c2d667e5c8be61503fa0ad526a04739aca59b5192881dee4c",
+    "image_sha256": "595219e3ab744484c1d96b851c03d709b0f6d0664ce588b8e2745a9a3454878d",
+    "inode": 533627920,
+    "mtime_ns": 1796896292219348558,
+    "path": "/Users/lukasbower/cohesix/assets/release-1.2.1-20261108/advisory-repair-source/out/pi-genet-37593926-20261210T094645Z-hyfljzpv/stage/cohesix-image-arm-bcm2711",
+    "rootserver_cpio_sha256": "d929e7337df183367ae9203d4a7c8f72b2d338ef9a8b7c4739b1652be216a3e0",
+    "rootserver_member": "rootserver",
+    "rootserver_sha256": "d3495d9b6290cf9817760f7ac4c055826ea66786ffa3a921cb37a215848aaa61",
+    "schema": "cohesix-pi4-image-identity/v2",
+    "size_bytes": 9010552,
+    "source_tree_clean": true,
+    "uimage_data_crc32": "ed34dd37",
+    "uimage_header_crc32": "fde18276"
+  },
+  "files": [
+    {
+      "path": "bcm2711-rpi-4-b.dtb",
+      "sha256": "03c34e5495d260ea75eeb761f35a088a94b6c829452f3d1553d5aefcad5533a1",
+      "size_bytes": 131072
+    },
+    {
+      "path": "boot.bmp",
+      "sha256": "11450977ca9f6b62c6a0ca2c47873f616d7ece120c6602eb27975abb19576a46",
+      "size_bytes": 204534
+    },
+    {
+      "path": "boot.cmd",
+      "sha256": "f6843fcf0d1a7930e4f3b16a55ac19189be437370da3698b54f676ab63c3708d",
+      "size_bytes": 28736
+    },
+    {
+      "path": "boot.scr.uimg",
+      "sha256": "1e9e54c12f158c37efa1c9d145c39fbe59ea6b394fcb33620e2d9c17a3948ccc",
+      "size_bytes": 28808
+    },
+    {
+      "path": "brcmfmac-dyndbg.cmdline",
+      "sha256": "3d3af940d12541ae89bab009e6e6e6552df70869fb421bdf80d902b08ce15f80",
+      "size_bytes": 257
+    },
+    {
+      "path": "brcmfmac-dyndbg.sh",
+      "sha256": "d50600492e05b53a2786cced9b22b794a2063de72b4eb40817245e7cf12b30e4",
+      "size_bytes": 935
+    },
+    {
+      "path": "cohesix-composition-CMakeCache.txt",
+      "sha256": "10ed9dbaf885e02890fc181c6e2e1265084bf228cccb69a92dd1b4d02390cc17",
+      "size_bytes": 86758
+    },
+    {
+      "path": "cohesix-composition-platform_gen.h",
+      "sha256": "c9dec305771840b97606471227cb72f391db82f56c93993b07b4a5f7aa0c7bc0",
+      "size_bytes": 848
+    },
+    {
+      "path": "cohesix-composition-profile-build-inputs.json",
+      "sha256": "9d325d9f1a2ebdbcd779d79c0095c659bcd189dae9b646ebf05c55aba81834cf",
+      "size_bytes": 30947
+    },
+    {
+      "path": "cohesix-driver-runtimes.cpio",
+      "sha256": "572dddee994fceb657a3957c7b298641b048f9efeb290f1f764a8dd3118c1716",
+      "size_bytes": 3615232
+    },
+    {
+      "path": "cohesix-driver-runtimes.cpio.uimg",
+      "sha256": "8b33250078e58d08a3f6b69c1052e6aa4b96311a5e22539f2e138cd147732371",
+      "size_bytes": 3615296
+    },
+    {
+      "path": "cohesix-image-arm-bcm2711",
+      "sha256": "595219e3ab744484c1d96b851c03d709b0f6d0664ce588b8e2745a9a3454878d",
+      "size_bytes": 9010552
+    },
+    {
+      "path": "cohesix-logo.bmp",
+      "sha256": "11450977ca9f6b62c6a0ca2c47873f616d7ece120c6602eb27975abb19576a46",
+      "size_bytes": 204534
+    },
+    {
+      "path": "cohesix-root-task-resolved.json",
+      "sha256": "544f0f93b95d6882580742ebdac7c122246440114b3898f9263da21c8ad48b57",
+      "size_bytes": 307828
+    },
+    {
+      "path": "cohesix-root-task-topology.json",
+      "sha256": "5d703f360aa5bf6e3b7aedf39e0a96c72f7016eda996f64533acbb74af7297c6",
+      "size_bytes": 312221
+    },
+    {
+      "path": "cohesix-sel4-profile-build-inputs.json",
+      "sha256": "3c5b9a0a7c2ed766b54decb28f49004079e6c3765d661c45cfda37ad426efd78",
+      "size_bytes": 44230
+    },
+    {
+      "path": "cohesix-sel4-profile-tree-state.sha256",
+      "sha256": "502968c7e901fd48c9744ee048a9f05c9e7dd09726a676a4bcc48943fcc24136",
+      "size_bytes": 65
+    },
+    {
+      "path": "cohesix_boot_state.txt",
+      "sha256": "6f6c19fe1851832f0bd11031df88b5e7101fb6afeeb3e69f677b11a9a0211b82",
+      "size_bytes": 94
+    },
+    {
+      "path": "config.txt",
+      "sha256": "66815c52fc16f18581d8bf81ab1627c7c174a6438a82e81ff6e8fedb8a2f8955",
+      "size_bytes": 217
+    },
+    {
+      "path": "fixup4.dat",
+      "sha256": "304b53a7a5a7129531b2674b0fd55240086c5bbd276ff029c63cd68fcf28c0e1",
+      "size_bytes": 5496
+    },
+    {
+      "path": "overlays/miniuart-bt.dtbo",
+      "sha256": "c38c12945f14ac0c71b609a48c94566b3c323a9cfd39d8cb286799e87e14197e",
+      "size_bytes": 1566
+    },
+    {
+      "path": "overlays/upstream-pi4.dtbo",
+      "sha256": "2a5c9d8c47cb4679fa3aeb8f009ce71411ddd729e653ff6e3202bc0d5f4ebd79",
+      "size_bytes": 2775
+    },
+    {
+      "path": "pi4-image-identity.json",
+      "sha256": "0eeae7f3584d436c1c29d0041b75e19ae329127b5ae73e6e0f58fb3dd0d00f18",
+      "size_bytes": 1410
+    },
+    {
+      "path": "pi4-runtime-dma-proof.env",
+      "sha256": "3723b116a1febb96fbb832049eee77057c6b3750361c055f43a85987a51dd773",
+      "size_bytes": 7258
+    },
+    {
+      "path": "sel4test-driver-image-arm-bcm2711",
+      "sha256": "595219e3ab744484c1d96b851c03d709b0f6d0664ce588b8e2745a9a3454878d",
+      "size_bytes": 9010552
+    },
+    {
+      "path": "start4.elf",
+      "sha256": "61d198caf99fdf3b82467dc7b5319a6bae1a99fe22c94fdafaa86711490a0c23",
+      "size_bytes": 2299008
+    },
+    {
+      "path": "u-boot.bin",
+      "sha256": "6c06849b330ed7ac1f91fd74efca0d74ef21c98c9ef0c1f96226b0d17fb695f9",
+      "size_bytes": 713832
+    }
+  ],
+  "filesystem": "FAT32",
+  "image_filename": "cohesix-pi4-sd.img",
+  "image_sha256": "12abd283d97c0a3a9eaedd691108754ed80f93d0bb1e1b41190a26f6a8a1f9ae",
+  "image_size_bytes": 79691776,
+  "minimum_target_bytes": 79691776,
+  "partition_scheme": "MBR",
+  "partition_sector_count": 153600,
+  "partition_start_lba": 2048,
+  "payload_file_count": 27,
+  "payload_size_bytes": 29665061,
+  "schema": "cohesix-pi4-portable-sd-image/v2",
+  "sector_size_bytes": 512,
+  "volume_label": "COHESIX"
+}

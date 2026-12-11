@@ -7,7 +7,7 @@
     "graph_id": "m26e-host-integration",
     "source_sha256": "450eb9c324da34cd1ca4e52c49418527f015868784fb616c1b9da8f267acdee2",
     "resolved_manifest_sha256": "1834c49a54411def35cf9fc9727cec479d996d4598d082790fa7ee22c90c6aa8",
-    "implementation_surface_inventory_sha256": "bc8cf39c9f97ec4a65838380db8fa574fce1dc117b658fb8f3b76db79f66568e"
+    "implementation_surface_inventory_sha256": "f99c7c7a4f1beb57b0f1736ecfd1dbce814f1a9bfe132ba0ba6292ea6b65f98b"
   },
   "host_profiles": [
     {

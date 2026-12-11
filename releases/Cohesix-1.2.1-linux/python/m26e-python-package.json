@@ -1,0 +1,95 @@
+{
+  "entry_points": [
+    "cohesix-playbook=cohesix.playbook_cli:main"
+  ],
+  "extras": [
+    "apple-mlx",
+    "dev",
+    "integrations",
+    "ml"
+  ],
+  "interpreters": [
+    {
+      "implementation": "CPython",
+      "optional_peft_status": "degraded",
+      "package_version": "1.2.1",
+      "platform": "Linux-6.8.12-1021-tegra-aarch64-with-glibc2.39",
+      "profile_contract_sha256": "ac982e6ad01767144377c1480ebfbed3374c9d0ab398d8671916f6d6be263302",
+      "python_version": "3.11.18",
+      "result": "PASS",
+      "schema": "cohesix-python-smoke/v1",
+      "target": "qemu",
+      "target_defaults": "neutral",
+      "worker_bus": "model-only-refused",
+      "worker_control_proof": "strict-request-serialization",
+      "worker_roles": [
+        "worker-gpu",
+        "worker-heartbeat",
+        "worker-lora"
+      ]
+    },
+    {
+      "implementation": "CPython",
+      "optional_peft_status": "degraded",
+      "package_version": "1.2.1",
+      "platform": "Linux-6.8.12-1021-tegra-aarch64-with-glibc2.39",
+      "profile_contract_sha256": "ac982e6ad01767144377c1480ebfbed3374c9d0ab398d8671916f6d6be263302",
+      "python_version": "3.13.18",
+      "result": "PASS",
+      "schema": "cohesix-python-smoke/v1",
+      "target": "qemu",
+      "target_defaults": "neutral",
+      "worker_bus": "model-only-refused",
+      "worker_control_proof": "strict-request-serialization",
+      "worker_roles": [
+        "worker-gpu",
+        "worker-heartbeat",
+        "worker-lora"
+      ]
+    }
+  ],
+  "meta": {
+    "author": "Lukas Bower",
+    "purpose": "Bind one target-neutral wheel to independently generated QEMU and Pi contracts."
+  },
+  "profile_contracts": {
+    "pi4": {
+      "bytes": 4990,
+      "filename": "cohesix_python_pi4_production.json",
+      "manifest_sha256": "e88f03042facb74b680a9daf855929d5d2217206792fc525ab8bf6131cf64c79",
+      "sha256": "8afcb8ec1f94ca7cc7d4b3bf112dd054f9fcecd70c18d15a024913e87ea5a58b",
+      "target_profile": "pi4_production"
+    },
+    "qemu": {
+      "bytes": 4995,
+      "filename": "cohesix_python_qemu_smp_production.json",
+      "manifest_sha256": "9fcfa2ff6ccf268869faf2601034e99e0300559e73ce0b5c35ce28e7a48c2fc3",
+      "sha256": "ac982e6ad01767144377c1480ebfbed3374c9d0ab398d8671916f6d6be263302",
+      "target_profile": "qemu_smp_kvm_production"
+    }
+  },
+  "proof_boundary": {
+    "mock_is_target_proof": false,
+    "package_install_is_target_proof": false,
+    "python_projection_is_authority": false
+  },
+  "python_requires": ">=3.11",
+  "schema": "cohesix-python-package/v1",
+  "wheel": {
+    "bytes": 136297,
+    "filename": "cohesix-1.2.1-py3-none-any.whl",
+    "members_sha256": "5dd98ebf93759e56c197d7f49434637a462d9a65e51f6249a872a9073a4227ec",
+    "modules": [
+      "cohesix/__init__.py",
+      "cohesix/backends.py",
+      "cohesix/client.py",
+      "cohesix/evidence.py",
+      "cohesix/generated.py",
+      "cohesix/orchestration.py",
+      "cohesix/playbooks.py",
+      "cohesix/receipts.py",
+      "cohesix/worker.py"
+    ],
+    "sha256": "e821497f742d38b41c74261ec7a48997f0aeda493d1330032225e16fd2a36639"
+  }
+}

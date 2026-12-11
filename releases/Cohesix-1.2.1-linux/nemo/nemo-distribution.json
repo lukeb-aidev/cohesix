@@ -1,0 +1,27 @@
+{
+  "authoritative": false,
+  "inventory_sha256": "bc8cf39c9f97ec4a65838380db8fa574fce1dc117b658fb8f3b76db79f66568e",
+  "proof_boundary": {
+    "kit_install_is_target_proof": false,
+    "toolkit_output_is_native_outcome": false
+  },
+  "schema": "cohesix-nemo-distribution/v1",
+  "source_files": {
+    "README.md": "7eac8fb5c7f45e234babb6d0362347ccd9b48c74b3b1049ed9d6a6ff7c91773f",
+    "pyproject.toml": "d2757b246c29ead2b27d480820d5fc84810f2c203d225de19e35109fb3d5bb6b",
+    "requirements-linux-aarch64.lock": "2d98723f2a4e539ef91048922b25230cb23cd73c76d390915b0781014181c2d8",
+    "src/cohesix_nemo_kit/__init__.py": "143c94b5aa1b9d17b8230d6e5294a75bf918e7cadc89ad3b504e4884a34f64f3",
+    "src/cohesix_nemo_kit/cli.py": "1f800a7354cb689382c516b448aadbd582c3b6cc28eebf0653dd5521bed4e1a4",
+    "src/cohesix_nemo_kit/configs/a2a-agent.yaml": "2b7b330df34ce9c4a159b56404b7a635e722b0de78a2b669954e70f36f35bce0",
+    "src/cohesix_nemo_kit/configs/direct-agent.yaml": "0324b445191ee25fadb40f0c189c0b18d0234e9768b0272edc975db7a08ba59b",
+    "src/cohesix_nemo_kit/configs/mcp-agent.yaml": "ab5b13dd41c652552f663848c5a179dcd70a17891c842d4e4c4200ba4eabb969",
+    "src/cohesix_nemo_kit/nat_plugin.py": "1a5848ba51e425aa3e4586bb7fa8851329127d0341a479f5712b69c24ad6c88c",
+    "src/cohesix_nemo_kit/native.py": "28b60c885fbea772a911963bc154cd3146a77429d124811693471513bdb00ce3"
+  },
+  "wheel": {
+    "filename": "cohesix_nemo_kit-1.2.1-py3-none-any.whl",
+    "sha256": "416d6a2f80678698d5686de2c9de56ab901280bf1d74b17863b2ac0576fe2957",
+    "size": 13196,
+    "version": "1.2.1"
+  }
+}
