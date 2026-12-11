@@ -19,3 +19,5 @@ On the same Jetson and directly connected Pi, two 1.2.1 RAM boots delivered 106.
 On the same Jetson under KVM, median successful throughput increased 6.74% at medium load and 6.66% at high load. Medium-load p99 rose from 3.438 s to 3.545 s. High-load p99 fell from 5.855 s to 5.369 s. All 43,346 operations succeeded across the eight measured runs. These figures describe the tested workloads and hosts. The strict executable-Worker high-pressure qualification remains open.
 
 The distributed archives and both native installer sets passed the five-part release factory verification. The Pi 4 booted from the read-back SD card, saved its wired DHCP settings, and accepted the packaged client over Ethernet. Each target image uses build-time evaluation credentials. Private deployments require their own provisioned image.
+
+The Worker fault-class mismatch was recorded on earlier candidate `caed3038`. Each of the four matched KVM performance runs on final candidate `37593926` recorded 256 READY Workers and zero Worker fault or teardown records. Those runs did not exercise the deliberate fault check. Release owner Lukas Bower accepted that remaining uncertainty for 1.2.1.

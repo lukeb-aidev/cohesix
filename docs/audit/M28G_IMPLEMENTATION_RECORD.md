@@ -1909,3 +1909,12 @@ installation, bench operation and evidence verification.
 | Cohesix-1.2.1-Pi4.tar.gz | `e1963d0d6534db60ca0991de0b51c515a2957d04a2bd761ac3e92cc27480a468` |
 
 The exact five-part factory receipt has SHA-256 `145cd8a7d77517fad499494fb2d294ba846cf9d0432ef98348814430c5c0482e`.
+
+On 11 December 2026 AEDT, release owner Lukas Bower authorized publishing this
+packet as v1.2.1 if there was no evidence of a current Worker fault. Review of
+the four final-candidate KVM Worker logs found 256 READY generations in each,
+zero Worker faults and zero teardowns. The three during-IPC mismatches belonged
+to earlier candidate `caed3038`. The owner accepted publication with the strict
+fault-phase result unverified on `37593926`. The five factory results retain
+their installation scope. This decision covers the release archives and signed
+installers packaged in `16160da12`.
