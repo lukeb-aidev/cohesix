@@ -1863,6 +1863,8 @@ pub const DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_RECOVERY_SUCCESS: u8 = 10;
 pub const DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_RECOVERY_FAILED: u8 = 11;
 /// USB keyboard report status: endpoint is armed and this keyboard does not emit idle reports.
 pub const DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_NO_IDLE_REPORT: u8 = 12;
+/// A periodic HID endpoint missed its exact transfer deadline. Recheck on the recovery turn.
+pub const DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED: u8 = 13;
 /// USB keyboard service aux: request post-first-byte interrupt-IN endpoint recovery.
 pub const DRIVER_RUNTIME_USB_KEYBOARD_RECOVERY_AUX: u32 = 0x5553_4252;
 /// USB keyboard diagnostic frame magic packed into `DriverFrameDescriptor.offset[31:16]`.

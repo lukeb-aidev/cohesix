@@ -7088,8 +7088,11 @@ Deliverables:
 ## Milestone 26b — Pi 4 USB/Wi-Fi Driver Tasks + DHCP/Benchmark Concurrency <a id="26b"></a>
 [Milestones](#Milestones)
 
-**Status:** Complete — accepted on image `7a10b8fd6acc` with an image-specific
-local-seat exception and separate Wi-Fi/GENET qualification.
+**Status:** Reopened only for `m26b-usb-hdmi-local-seat-liveness` under
+`m26b-usb-122-idle-recovery`. The 1.2.1 installed Pi stopped delivering
+keyboard bytes and failed to recover after a reconnect. Historical acceptance
+on image `7a10b8fd6acc` retains its image-specific local-seat exception and
+separate Wi-Fi/GENET qualification.
 
 **As-built scope:** HAL-admitted USB/HID and CYW43/SDIO runtimes own physical
 service. Root consumes bounded input/frame records. Durable, generation-bound
@@ -7222,6 +7225,17 @@ Move USB/xHCI/HID and CYW43/SDIO Wi-Fi onto dedicated, HAL-admitted driver-task 
 
 ### Task Breakdown
 ```
+Title/ID: m26b-usb-122-idle-recovery
+Milestone: Milestone 26b / m26b-usb-hdmi-local-seat-liveness, 1.2.2 maintenance
+Goal: Restore a stalled wired keyboard or a reconnected keyboard without restarting the Pi.
+Inputs: 1.2.1 installed Pi, Jetson direct Ethernet, CP2102, HDMI, pi4-uboot-aarch64.
+Changes:
+  - Extend the sole USB owner's exact-transfer checks past startup. Keep one submission, bound recovery and retain the idle baseline guard.
+  - Surface stalled reports through the current typed progress path and invalidate stale local-seat readiness.
+Commands: cargo test -p pi4-driver-runtime -- --test-threads=1; cargo test -p root-task --no-default-features --features driver-tests-pi4 --lib local_seat; scripts/pi4-image-build.sh
+Checks: Distinguish silence from missed periodic reports. Verify a real stall, unplug and reconnect, and seven days of keyboard idle followed by fresh physical input. Keep SD untouched. Do not reuse earlier exceptions.
+Deliverables: Source, regression tests, operator diagnostics and exact-image RAM evidence. AI-assisted implementation and tests. This task does not authorize a release.
+
 Title/ID: m26b-usb-hdmi-local-seat-liveness
 Milestone: Milestone 26b — Pi 4 USB/Wi-Fi Driver Tasks + DHCP/Benchmark Concurrency / reopened USB/local-seat and HDMI liveness defect
 Goal: Restore truthful and fluid physical Pi local-seat behavior during selected-network startup without changing console grammar, device authority, or Wi-Fi progress.

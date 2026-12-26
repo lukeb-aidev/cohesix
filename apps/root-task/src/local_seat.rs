@@ -1484,6 +1484,7 @@ const fn local_seat_keyboard_pre_first_report_recovery_due(
 #[cfg(all(feature = "kernel", feature = "usb"))]
 const fn local_seat_keyboard_hard_recovery_report_status(report_status: u32) -> bool {
     report_status == DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_UNMATCHED_TRANSFER as u32
+        || report_status == pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED as u32
         || report_status == DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_QUEUE_COLLAPSE as u32
         || report_status == DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_RECOVERY_FAILED as u32
 }
@@ -1516,6 +1517,10 @@ const fn local_seat_keyboard_report_status_name(report_status: u32) -> &'static 
         "recovery-failed"
     } else if report_status == DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_NO_IDLE_REPORT as u32 {
         "no-idle-report"
+    } else if report_status
+        == pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED as u32
+    {
+        "report-stalled"
     } else {
         "other"
     }
@@ -1524,8 +1529,7 @@ const fn local_seat_keyboard_report_status_name(report_status: u32) -> &'static 
 #[cfg(all(
     feature = "kernel",
     feature = "usb",
-    target_arch = "aarch64",
-    target_os = "none"
+    any(test, all(target_arch = "aarch64", target_os = "none"))
 ))]
 const fn local_seat_keyboard_recovery_probe_stalled(
     queued_reports: u32,
@@ -6180,6 +6184,10 @@ impl LocalSeatRuntime {
                         self.release_pending_linked_hdmi_prompt_if_display_ready();
                     }
                     if local_seat_usb_keyboard_enumeration_progress(completion) {
+                        if local_seat_usb_ready_invalidated_by_progress(completion) {
+                            self.invalidate_linked_usb_command_ready("keyboard-reenumeration");
+                            self.reset_keyboard_post_first_byte_clean_proof();
+                        }
                         publish_local_seat_usb_enumeration_progress(contract, completion);
                         self.record_keyboard_post_first_byte_clean_poll(completion);
                         return LocalSeatServiceTurn::Complete;
@@ -13842,6 +13850,26 @@ mod tests {
         assert!(
             !local_seat_usb_first_report_requires_reenumeration_with_first_byte(completion, true)
         );
+    }
+
+    #[cfg(all(feature = "kernel", feature = "usb"))]
+    #[test]
+    fn linked_usb_periodic_stall_requests_recovery_despite_healthy_service_replies() {
+        let stalled = u32::from(pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED);
+        let result = 1 | (stalled << DRIVER_RUNTIME_USB_KEYBOARD_RESULT_REPORT_STATUS_SHIFT);
+        assert!(local_seat_keyboard_result_blocks_prompt_ready(result, true));
+        assert!(local_seat_keyboard_recovery_aux_allowed_for_status(
+            true,
+            0,
+            false,
+            false,
+            local_seat_keyboard_recovery_probe_stalled(1, stalled),
+            false,
+            false
+        ));
+        assert!(!local_seat_keyboard_recovery_aux_allowed_for_status(
+            true, 0, true, false, true, false, false
+        ));
     }
 
     #[cfg(all(feature = "kernel", feature = "usb"))]

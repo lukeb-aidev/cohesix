@@ -850,6 +850,16 @@ unchanged.
   lifetime. This gives an unchanged keyboard a bounded way to publish the
   all-zero attach baseline before the separate five-second exact-transfer
   watchdog; it does not add a polling path, retry owner, or second transfer.
+- After successful `SET_IDLE`, two consecutive idle interrupt reports half a
+  second to two seconds apart establish periodic delivery for this attachment.
+  Time each subsequent single outstanding transfer from its doorbell using
+  the virtual counter. After five seconds without completion, report
+  `report-stalled` (queue status 13). The existing recovery turn consumes
+  late reports before it may stop and rearm the endpoint. An absent first
+  transfer after rearm returns to enumeration. A disconnected root port
+  also invalidates the old attachment. Input silence alone never starts
+  recovery. A device without demonstrated periodic delivery has no such
+  steady deadline. A hub need not signal a child disconnect on the root port.
 - Keep `USB_RESET_DONE` inside the existing bounded extended controller-init
   and reset timeout class. It is the transition into the following run-stage
   setup, not permission to fall back to the generic three-resume allowance or

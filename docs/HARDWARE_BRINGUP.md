@@ -1611,6 +1611,13 @@ telemetry only until a decoded all-zero release establishes a fresh baseline.
 The one-second HID idle interval supplies that baseline during ordinary idle;
 the existing five-second exact-transfer watchdog still fails a keyboard closed
 when no completion arrives.
+For a periodic keyboard, verify steady recovery independently of startup.
+Record the image ID and an initial physical input check. Withhold one
+submission in a separate diagnostic image to exercise a silent stall.
+On the unmodified candidate disconnect and reconnect the keyboard, then
+verify renewed command readiness, a fresh physical input check, and
+uninterrupted serial service. Record idle duration separately. A pass
+requires new input after the full interval on the same boot.
 The runtime reports first-report pending during that guard, and root invalidates
 stale first-report, first-byte, parser, and HDMI command-ready latches while
 keeping the endpoint and ordinary serial/HDMI service available. A pending

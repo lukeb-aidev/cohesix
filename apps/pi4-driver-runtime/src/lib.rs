@@ -1307,10 +1307,10 @@ const USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH: usize = 128;
 // The larger physical ring remains available for wraparound, but it is never
 // used as a second active submission lane.
 const USB_KEYBOARD_ACTIVE_INTERRUPT_QUEUE_DEPTH: usize = 1;
-// A successful doorbell proves submission, not completion. Bound only the
-// first exact transfer identity; five seconds exceeds the maximum USB 2
-// interrupt service interval and leaves steady one-transfer ownership untimed.
+// A successful doorbell proves submission, not completion. Startup and a
+// confirmed periodic stream each get five seconds per exact transfer.
 const USB_KEYBOARD_FIRST_TRANSFER_TIMEOUT_MS: u64 = 5_000;
+const USB_KEYBOARD_PERIODIC_TIMEOUT_MS: u64 = 5_000;
 const USB_KEYBOARD_FIRST_TRANSFER_TIMEOUT_FALLBACK_POLLS: usize = 4_096;
 const USB_KEYBOARD_HARD_RECOVERY_UNMATCHED_THRESHOLD: u8 = 16;
 const USB_KEYBOARD_STEADY_UNMATCHED_RECOVERY_THRESHOLD: u8 = 1;
@@ -2920,6 +2920,35 @@ struct UsbKeyboardFirstTransferWatch {
     deadline: RuntimeDeadline,
 }
 
+/// SET_IDLE is a request. Require evidence of repeated unchanged reports
+/// before timing a quiet device. A key edge or a control read cannot arm it.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+struct UsbKeyboardCadence {
+    idle_requested: bool,
+    previous_idle: Option<u64>,
+    periodic: bool,
+    pending: Option<(UsbKeyboardTransferIdentity, u64)>,
+}
+
+impl UsbKeyboardCadence {
+    fn observe(&mut self, idle: bool, now: u64, hz: u64) {
+        self.pending = None;
+        if !self.idle_requested || self.periodic || now == 0 || hz == 0 {
+            return;
+        }
+        if !idle {
+            self.previous_idle = None;
+            return;
+        }
+        if let Some(last) = self.previous_idle.replace(now) {
+            let elapsed = now.wrapping_sub(last);
+            // The requested interval is one second. Ignore brief duplicate
+            // releases and widely separated user actions.
+            self.periodic = (hz / 2..=hz.saturating_mul(2)).contains(&elapsed);
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum UsbRootPortResetPass {
     Primary,
@@ -3037,6 +3066,7 @@ struct UsbRuntimeState {
     keyboard_report_trb_indices: [u16; USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH],
     keyboard_transfer_generation: u32,
     keyboard_first_transfer_watch: Option<UsbKeyboardFirstTransferWatch>,
+    keyboard_cadence: UsbKeyboardCadence,
     keyboard_preserved_event_count: u8,
     keyboard_preserved_event_parameters: [u64; USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH],
     keyboard_preserved_event_statuses: [u32; USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH],
@@ -3130,6 +3160,12 @@ impl UsbRuntimeState {
             keyboard_report_trb_indices: [0; USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH],
             keyboard_transfer_generation: 0,
             keyboard_first_transfer_watch: None,
+            keyboard_cadence: UsbKeyboardCadence {
+                idle_requested: false,
+                previous_idle: None,
+                periodic: false,
+                pending: None,
+            },
             keyboard_preserved_event_count: 0,
             keyboard_preserved_event_parameters: [0; USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH],
             keyboard_preserved_event_statuses: [0; USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH],
@@ -52697,6 +52733,7 @@ fn pcie_runtime_init(state: &mut PcieRuntimeState) -> bool {
 
 fn usb_reset_keyboard_interrupt_queue(state: &mut UsbRuntimeState) {
     usb_clear_keyboard_interrupt_transfer_state(state);
+    state.keyboard_cadence = UsbKeyboardCadence::default();
     state.keyboard_byte_queue = [0; USB_KEYBOARD_BYTE_QUEUE_BYTES];
     state.keyboard_byte_queue_head = 0;
     state.keyboard_byte_queue_len = 0;
@@ -52727,6 +52764,7 @@ fn usb_reset_keyboard_interrupt_queue(state: &mut UsbRuntimeState) {
 }
 
 fn usb_clear_keyboard_interrupt_transfer_state(state: &mut UsbRuntimeState) {
+    state.keyboard_cadence.pending = None;
     state.keyboard_reports_queued = 0;
     state.keyboard_doorbell_pending = false;
     state.keyboard_report_in_use = [false; USB_KEYBOARD_INTERRUPT_QUEUE_DEPTH];
@@ -52818,7 +52856,7 @@ fn usb_keyboard_recover_endpoint_if_due_with_progress(
     progress: Option<(u32, u32)>,
 ) -> bool {
     if usb_keyboard_pre_first_report_full_no_event_reenumeration_due(state, recovery_aux) {
-        return usb_keyboard_reenumerate_pre_first_report_no_event_with_progress(state, progress);
+        return usb_keyboard_require_rediscovery(state, progress);
     }
     if usb_keyboard_recovery_aux_reenumeration_due(state, recovery_aux) {
         state.keyboard_last_recovery_reason =
@@ -53016,13 +53054,37 @@ fn usb_runtime_poll_keyboard(state: &mut UsbRuntimeState, sequence: u32, aux0: u
                 sequence,
                 aux0,
             ));
-            fresh_valid_report |= usb_keyboard_note_valid_report_status(state);
+            if usb_keyboard_note_valid_report_status(state) {
+                fresh_valid_report = true;
+                state.keyboard_cadence.observe(
+                    state.keyboard_last_report_status
+                        == DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_IDLE,
+                    runtime_timer_counter_ticks(),
+                    runtime_timer_freq_hz(),
+                );
+            }
             if !usb_keyboard_rearm_after_completed_interrupt_in(state, descriptor, recovery_aux) {
                 recovery_attempted = true;
                 break;
             }
             if bytes >= USB_KEYBOARD_OUTPUT_LIMIT || state.keyboard_byte_queue_len != 0 {
                 break;
+            }
+        }
+        if bytes == 0 && !recovery_attempted && !saw_keyboard_transfer_event {
+            if usb_keyboard_root_port_detached(state) {
+                usb_keyboard_require_rediscovery(state, Some((sequence, aux0)));
+                return 0;
+            }
+            if usb_keyboard_periodic_transfer_expired(state, runtime_timer_counter_ticks()) {
+                // Only the bounded recovery turn may stop the endpoint. It
+                // drains any late completion above before acting on a timeout.
+                state.keyboard_repeat_usage = 0;
+                state.keyboard_last_report_status =
+                    pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED;
+                if !recovery_aux {
+                    return 0;
+                }
             }
         }
         if !recovery_aux && !recovery_attempted {
@@ -53040,10 +53102,7 @@ fn usb_runtime_poll_keyboard(state: &mut UsbRuntimeState, sequence: u32, aux0: u
             && !saw_keyboard_transfer_event
             && usb_keyboard_first_transfer_liveness_expired(state)
         {
-            let _ = usb_keyboard_reenumerate_pre_first_report_no_event_with_progress(
-                state,
-                Some((sequence, aux0)),
-            );
+            let _ = usb_keyboard_require_rediscovery(state, Some((sequence, aux0)));
             return bytes;
         }
         if bytes == 0
@@ -64282,6 +64341,7 @@ fn usb_hid_attach_control_ready(
 ) -> bool {
     let protocol_ready = usb_set_hid_boot_protocol(state, descriptor, device);
     let idle_ready = usb_set_idle(state, descriptor, device);
+    state.keyboard_cadence.idle_requested = idle_ready;
     if usb_hid_boot_control_required(state.keyboard_attach_rank) {
         protocol_ready && idle_ready
     } else {
@@ -64809,6 +64869,37 @@ fn usb_keyboard_arm_first_transfer_watch(state: &mut UsbRuntimeState) {
     });
 }
 
+fn usb_keyboard_root_port_detached(state: &mut UsbRuntimeState) -> bool {
+    let Some(bit) = 1u32.checked_shl(u32::from(state.keyboard_port.wrapping_sub(1))) else {
+        return false;
+    };
+    if state.port_event_candidate_mask & bit == 0 {
+        return false;
+    }
+    state.port_event_candidate_mask &= !bit;
+    xhci_root_portsc_offset(state, state.keyboard_port).is_some_and(|offset| {
+        let status = usb_read32(offset);
+        status & XHCI_PORTSC_CCS == 0
+            || (status & XHCI_PORTSC_CSC != 0 && status & XHCI_PORTSC_PED == 0)
+    })
+}
+
+fn usb_keyboard_periodic_transfer_expired(state: &UsbRuntimeState, now: u64) -> bool {
+    let Some((identity, start)) = state.keyboard_cadence.pending else {
+        return false;
+    };
+    now != 0
+        && state.keyboard_preserved_event_count == 0
+        && !state.keyboard_doorbell_pending
+        && usb_keyboard_has_first_valid_report(state)
+        && runtime_counter_deadline_expired(
+            start,
+            runtime_millis_to_cycles(USB_KEYBOARD_PERIODIC_TIMEOUT_MS),
+            now,
+        )
+        && usb_keyboard_active_interrupt_transfer_identity(state) == Some(identity)
+}
+
 fn usb_keyboard_first_transfer_liveness_expired(state: &mut UsbRuntimeState) -> bool {
     if !usb_keyboard_poll_ready_state(state)
         || state.keyboard_transfer_events != 0
@@ -64856,6 +64947,14 @@ fn xhci_arm_keyboard_interrupt_queue(
         dma_store_barrier();
         if xhci_ring_doorbell(state, state.keyboard_slot, state.keyboard_endpoint_id) {
             state.keyboard_doorbell_pending = false;
+            if state.keyboard_cadence.periodic && usb_keyboard_has_first_valid_report(state) {
+                let now = runtime_timer_counter_ticks();
+                if now != 0 {
+                    state.keyboard_cadence.pending =
+                        usb_keyboard_active_interrupt_transfer_identity(state)
+                            .map(|identity| (identity, now));
+                }
+            }
         } else {
             state.keyboard_doorbell_pending = true;
             return false;
@@ -64973,7 +65072,7 @@ fn xhci_mark_keyboard_endpoint_recovery_failed_with_progress(
     false
 }
 
-fn usb_keyboard_reenumerate_pre_first_report_no_event_with_progress(
+fn usb_keyboard_require_rediscovery(
     state: &mut UsbRuntimeState,
     progress: Option<(u32, u32)>,
 ) -> bool {
@@ -136509,6 +136608,64 @@ mod tests {
                 DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_RECOVERY_FAILED
             );
         });
+    }
+
+    #[test]
+    fn usb_periodic_keyboard_requires_observed_idle_reports() {
+        let mut cadence = UsbKeyboardCadence::default();
+        cadence.observe(true, 1, 1000);
+        cadence.observe(true, 1001, 1000);
+        assert!(!cadence.periodic);
+        cadence.idle_requested = true;
+        for (idle, now) in [
+            (true, 1),
+            (false, 501),
+            (true, 1001),
+            (true, 1010),
+            (true, 5000),
+        ] {
+            cadence.observe(idle, now, 1000);
+            assert!(!cadence.periodic);
+        }
+        cadence.observe(true, 6000, 1000);
+        assert!(cadence.periodic);
+        cadence.observe(false, 6030, 1000);
+        assert!(cadence.periodic);
+    }
+
+    #[test]
+    fn usb_periodic_keyboard_times_only_the_same_outstanding_transfer() {
+        let mut state = UsbRuntimeState::new();
+        state.keyboard_slot = 2;
+        state.keyboard_endpoint_id = 3;
+        state.keyboard_valid_report_events = 500;
+        state.keyboard_transfer_events = 500;
+        state.keyboard_attach_awaiting_idle = false;
+        state.keyboard_reports_queued = 1;
+        state.keyboard_report_in_use[0] = true;
+        state.keyboard_transfer_generation = 256;
+        let identity = usb_keyboard_active_interrupt_transfer_identity(&state).unwrap();
+        let start = u64::MAX - 100;
+        let due = start.wrapping_add(runtime_millis_to_cycles(5_000));
+        assert!(!usb_keyboard_periodic_transfer_expired(&state, due));
+        state.keyboard_cadence.periodic = true;
+        state.keyboard_cadence.pending = Some((identity, start));
+        assert!(!usb_keyboard_periodic_transfer_expired(&state, due - 1));
+        assert!(usb_keyboard_periodic_transfer_expired(&state, due));
+        state.keyboard_preserved_event_count = 1;
+        assert!(!usb_keyboard_periodic_transfer_expired(&state, due));
+        state.keyboard_preserved_event_count = 0;
+        state.keyboard_doorbell_pending = true;
+        assert!(!usb_keyboard_periodic_transfer_expired(&state, due));
+        state.keyboard_doorbell_pending = false;
+        state.keyboard_transfer_generation += 1;
+        assert!(!usb_keyboard_periodic_transfer_expired(&state, due));
+        state
+            .keyboard_cadence
+            .observe(true, due, runtime_timer_freq_hz());
+        assert!(state.keyboard_cadence.pending.is_none());
+        usb_reset_keyboard_interrupt_queue(&mut state);
+        assert_eq!(state.keyboard_cadence, UsbKeyboardCadence::default());
     }
 
     #[test]

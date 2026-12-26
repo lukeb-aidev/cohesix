@@ -12069,6 +12069,7 @@ def usb_runtime_active_blocker_seen(raw: str, fields: Mapping[str, str]) -> bool
     if report_status in {
         "queue-collapse",
         "recovery-failed",
+        "report-stalled",
         "unmatched-transfer",
     }:
         return True
@@ -14860,6 +14861,9 @@ def summarize_usb_post_first_byte_blocker(events: Iterable[TraceEvent]) -> str:
             continue
         if report_status == "queue-collapse" or "queue-collapse" in raw:
             blocker = "usb-post-first-byte-queue-collapse"
+            continue
+        if report_status == "report-stalled":
+            blocker = "usb-report-stalled"
             continue
         if report_status == "recovery-failed" or "recovery-failed" in raw:
             blocker = "usb-post-first-byte-recovery-failed"

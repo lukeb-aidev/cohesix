@@ -26533,6 +26533,7 @@ where
             pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_NO_IDLE_REPORT => {
                 "no-idle-report"
             }
+            pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED => "report-stalled",
             _ => "unknown",
         }
     }
@@ -26546,7 +26547,12 @@ where
         doorbell_pending: bool,
         report_status: u32,
     ) -> &'static str {
-        if first_byte {
+        if queue_valid
+            && report_status
+                == pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED as u32
+        {
+            "report-stalled"
+        } else if first_byte {
             "byte-produced"
         } else if parser_ingress {
             "parser-ingress-without-linked-byte"
@@ -26603,6 +26609,10 @@ where
             "queue-telemetry-unavailable"
         } else if retained_active && retained_outstanding != 0 && retained_no_progress != 0 {
             "usb-retained-request-no-terminal"
+        } else if report_status
+            == pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_REPORT_STATUS_STALLED as u32
+        {
+            "usb-report-stalled"
         } else if !linked_first_byte_accepted {
             "usb-physical-input-unproven"
         } else if report_status
@@ -60648,6 +60658,16 @@ mod tests {
         assert_eq!(
             KernelConsoleTestPump::usb_runtime_keyboard_report_status_label(12),
             "no-idle-report"
+        );
+        assert_eq!(
+            KernelConsoleTestPump::usb_runtime_keyboard_report_status_label(13),
+            "report-stalled"
+        );
+        assert_eq!(
+            KernelConsoleTestPump::usb_runtime_sustained_input_blocker(
+                true, true, 1, 13, 0, false, 0, 0
+            ),
+            "usb-report-stalled"
         );
         let diag_frame = crate::hal::driver_task::DriverFrameDescriptor {
             offset: (u32::from(pi4_driver_abi::DRIVER_RUNTIME_USB_KEYBOARD_DIAG_MAGIC) << 16)

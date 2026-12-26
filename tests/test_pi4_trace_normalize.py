@@ -10730,6 +10730,22 @@ def test_gate_summary_reports_post_first_byte_unmatched_transfer() -> None:
     )
 
 
+def test_post_first_byte_periodic_stall_needs_fresh_progress() -> None:
+    """A full queue and historical input cannot clear an expired transfer."""
+    events = normalizer.parse_events(
+        [
+            "[local-seat] usb keyboard command-ready source=linked-runtime-hid clean_polls=2 no_reply=0 recovery_pending=no",
+            "[local-seat] runtime keyboard first-byte source=linked-runtime-hid read=1 ascii=0x61",
+            "usb: runtime_queue queue_valid=yes queued_reports=1 doorbell_pending=no "
+            "preserved_events=0 transfer_events=255 report_status=report-stalled",
+        ]
+    )
+    assert normalizer.usb_runtime_active_blocker_seen(events[-1].raw, events[-1].fields)
+    record = normalizer.summarize_gates(events).to_record()
+    assert record["USB_POST_FIRST_BYTE_BLOCKER"] == "usb-report-stalled"
+    assert record["USB_RUNTIME_REPORT_STATUS"] == "report-stalled"
+
+
 def test_gate_summary_rejects_latched_ready_for_retained_usb_request() -> None:
     """A startup Gate 10 cannot hide one live request with no terminal receipt."""
 

@@ -1094,6 +1094,14 @@ and echo counters to advance without a new drop. `usb enable-kbd` and
 `attached` probe result requires its live service turn to finish; a cached
 ready latch with pending work remains `keyboard-unavailable continuation=pending`.
 
+For keyboards that send regular idle reports, `report-stalled` means a
+submitted USB read has missed its five-second deadline. The USB driver
+checks for a late report before attempting recovery. Leave the keyboard
+connected, release any held keys and wait for the prompt. After reconnecting,
+use `usb diag`, type `ping` and Enter on the keyboard, then read `usb status`
+from serial. Check for a fresh pass and no drops. The displayed transfer
+count stops at 255 and cannot by itself show that input is working.
+
 HDMI queue state and the display owner's completion receipt are separate.
 No boot framebuffer reports `state=unavailable`,
 `blocker=framebuffer-not-admitted`, `receipt=none`,
