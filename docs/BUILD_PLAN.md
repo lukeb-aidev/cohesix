@@ -320,6 +320,9 @@ where available; add missing owner gates with their implementation and docs.
 
 **Status:** Reopened — `m0-linux-host-validation-parity` remains In Progress for
 the unchanged Linux bootstrap fixture's 60-second scanner timeout.
+`m0-usb-122-advisory-refresh` is In Progress for the dependency findings
+discovered during `m26b-usb-122-idle-recovery` validation. This is a separate
+maintenance change. The earlier advisory decision retains its original scope.
 `m0-advisory-minimum-patched-refresh` is Complete at source
 `8842bf85d10cd15b45873b2bc5348e0efd214fd1`; the complete required merge baseline
 passes there, with the execution conditions and retained failures below.
@@ -369,6 +372,21 @@ Commands:
   - scripts/ci/test_plan_run.sh --target pi4 --stage 2 --state-dir out/test-plan/m0-rust-1-97-1-pi4
 Checks: the exact compiler, Cargo, rustfmt, Clippy, host standard library, and aarch64-unknown-none standard library resolve from Rust 1.97.1; all mandatory repository gates pass without product, protocol, authority, generated-artifact, or evidence-tier drift.
 Deliverables: synchronized exact toolchain pins and documentation plus host and bare-metal compile, lint, test, dependency, generated-artifact, risk-ratchet, and staged Test Plan evidence.
+```
+
+```
+Title/ID: m0-usb-122-advisory-refresh
+Milestone: Milestone 0 — Repository Skeleton & Toolchain / advisory repair discovered in M26b m26b-usb-122-idle-recovery
+Goal: Resolve the seven Cargo audit findings and compatible unsound or withdrawn versions without changing authentication, device ownership or protocols.
+Inputs: Cargo.lock at ad661bfc3, workspace manifests, RustSec advisories, and the sidecar authorization tests.
+Changes:
+  - Use the workspace Ed25519 test dependency for sidecar-bus and update affected packages in the lockfile.
+  - Update SwarmUI to Tauri 2.12.7 with its matching build tools for the patched Tao dependency. Regenerate the permission catalog without granting new capabilities. Remove the five obsolete UNIC ignores from deny.toml.
+  - The Pi driver has no changed normal dependencies. The root image uses updated heapless, Serde, JSON and signature dependencies. Preserve the original RAM test identity. Host APIs, Python bindings, protocols and benchmark workloads are unchanged.
+  - Keep the upstream chrono, proc-macro-error and GTK 3 glib warnings visible. A new GTK binding would require separate Linux integration work.
+Commands: cargo audit, cargo deny check advisories, cargo tree, cargo check -p pi4-driver-runtime --target aarch64-unknown-none, and the CONTRIBUTING merge baseline.
+Checks: Require clean vulnerability checks and retain valid signature, identity, transport and USB behavior. Record new build identities separately from the running RAM image.
+Deliverables: AI-assisted dependency patch, advisory comparison, and host and target verification. Release qualification is separate.
 ```
 
 ```

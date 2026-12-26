@@ -24,7 +24,7 @@ rest = ["cohsh/rest", "dep:cohesix-rest"]
 clap = { workspace = true }
 coh-cli = { path = "../../crates/coh-cli" }
 cohesix-authority = { workspace = true, features = ["std"] }
-url = "2.5.8"
+url = "2.5.9"
 rfd = { version = "0.15.4", default-features = false, features = ["gtk3"] }
 cohsh = { path = "../cohsh", default-features = false, features = ["tcp"] }
 cohsh-core = { workspace = true }
@@ -37,14 +37,14 @@ sha2 = { workspace = true }
 ciborium = "0.2.2"
 toml = "1.1.4"
 log = "0.4.33"
-tauri = { version = "2.11.5", features = ["custom-protocol"] }
+tauri = { version = "2.12.7", features = ["custom-protocol"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework = { version = "3.7.0", features = ["OSX_10_15"] }
 
 [build-dependencies]
 sha2 = { workspace = true }
-tauri-build = { version = "2.6.3", default-features = false }
+tauri-build = { version = "2.7.6", default-features = false }
 
 [dev-dependencies]
 anyhow = { workspace = true }
