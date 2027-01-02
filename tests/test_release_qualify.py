@@ -1,6 +1,6 @@
 # Author: Lukas Bower
 # Purpose: Verify release archive integrity, SD geometry and native installer qualification boundaries.
-# Copyright 2026 Lukas Bower
+# Copyright 2026–2027 Lukas Bower
 
 from __future__ import annotations
 
@@ -448,7 +448,7 @@ def test_final_gate_rejects_stale_source(release_results, monkeypatch) -> None:
         qualify.verify_release(release_results)
 
 
-@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1", "1.2.2"])
 def test_release_b_requires_exact_both_native_installers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
 ) -> None:

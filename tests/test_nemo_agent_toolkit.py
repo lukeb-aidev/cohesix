@@ -2,7 +2,7 @@
 
 Author: Lukas Bower
 Purpose: Regress selected config, credential, request and evidence refusal paths.
-Copyright 2026 Lukas Bower
+Copyright 2026–2027 Lukas Bower
 """
 
 from __future__ import annotations
@@ -138,7 +138,7 @@ def test_installer_hashes_bounded_regular_artifacts(tmp_path: Path) -> None:
         installer.bounded_sha256(link, 9)
 
 
-@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1", "1.2.2"])
 def test_installer_selects_and_reports_verified_wheel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
 ) -> None:

@@ -1,4 +1,4 @@
-<!-- Copyright 2026 Lukas Bower -->
+<!-- Copyright 2026–2027 Lukas Bower -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Purpose: Explain how to install, connect, operate and troubleshoot the Cohesix host-tool suite including governed Mac MLX release. -->
 <!-- Author: Lukas Bower -->
@@ -2367,7 +2367,7 @@ Then assemble on Mac, using the selected remote ARM64 builder for Linux archive
 compression:
 
 ```text
-scripts/release_bundle.sh --name Cohesix-1.2.1 --version 1.2.1 \
+scripts/release_bundle.sh --name Cohesix-1.2.2 --version 1.2.2 \
   --release-manifest <provisioned-source.toml> \
   --linux --linux-use-accepted-tools \
   --macos-artifact <mac-qemu-artifact.json> --macos-result <mac-base.json> \

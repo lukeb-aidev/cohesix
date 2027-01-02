@@ -1,6 +1,6 @@
 // Author: Lukas Bower
 // Purpose: Project selected durable gateway jobs through bounded A2A 0.3 JSON-RPC tasks.
-// Copyright 2026 Lukas Bower
+// Copyright 2026–2027 Lukas Bower
 // SPDX-License-Identifier: Apache-2.0
 
 //! A2A task IDs are the original admission IDs. This projection has no task
@@ -48,7 +48,7 @@ fn catalogue() -> Result<Value> {
     ))?)
 }
 
-const RELEASE_VERSION: &str = "1.2.1";
+const RELEASE_VERSION: &str = "1.2.2";
 
 pub(super) fn validate_catalogue(enabled: bool) -> Result<()> {
     let catalogue = catalogue()?;

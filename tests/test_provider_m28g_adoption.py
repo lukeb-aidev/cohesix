@@ -1,6 +1,6 @@
 # Author: Lukas Bower
 # Purpose: Reject altered Release B installs and walkthroughs outside frozen budgets.
-# Copyright 2026 Lukas Bower
+# Copyright 2026–2027 Lukas Bower
 from __future__ import annotations
 
 import hashlib
@@ -132,7 +132,7 @@ def test_owner_manual_attestation_keeps_measurements_unclaimed() -> None:
             adoption.validate_manual_attestation(altered, SOURCE, PACKAGES)
 
 
-@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1", "1.2.2"])
 def test_aggregate_binds_release_and_both_installer_results(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
 ) -> None:

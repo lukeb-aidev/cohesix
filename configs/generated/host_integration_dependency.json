@@ -5,9 +5,9 @@
     "purpose": "Bind advertised host surfaces and use cases to exact integration obligations.",
     "milestone": "Milestone 26e — generated host-integration and use-case dependency contract",
     "graph_id": "m26e-host-integration",
-    "source_sha256": "450eb9c324da34cd1ca4e52c49418527f015868784fb616c1b9da8f267acdee2",
+    "source_sha256": "76ba072a01d4ddc0e6accb3c8cb1b076f128f2c525799018672aeb8dbc2ac646",
     "resolved_manifest_sha256": "1834c49a54411def35cf9fc9727cec479d996d4598d082790fa7ee22c90c6aa8",
-    "implementation_surface_inventory_sha256": "f99c7c7a4f1beb57b0f1736ecfd1dbce814f1a9bfe132ba0ba6292ea6b65f98b"
+    "implementation_surface_inventory_sha256": "4291461b67a0a0946bcfedad99990e2ddffceefaa3245bb88b8006487e358f0a"
   },
   "host_profiles": [
     {
@@ -8828,7 +8828,7 @@
         "id": "linux-aarch64-controller",
         "os": "linux",
         "architecture": "aarch64",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "integration_surfaces": [
           "coh",
           "cohsh",
@@ -9437,7 +9437,7 @@
         "id": "linux-aarch64-cuda",
         "os": "linux",
         "architecture": "aarch64",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "integration_surfaces": [
           "coh",
           "cohsh",
@@ -10083,7 +10083,7 @@
         "id": "linux-aarch64-desktop",
         "os": "linux",
         "architecture": "aarch64",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "integration_surfaces": [
           "coh",
           "evidence",
@@ -10367,7 +10367,7 @@
         "id": "macos-controller",
         "os": "macos",
         "architecture": "aarch64",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "integration_surfaces": [
           "coh",
           "cohsh",
@@ -10959,7 +10959,7 @@
         "id": "macos-desktop",
         "os": "macos",
         "architecture": "aarch64",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "integration_surfaces": [
           "coh",
           "evidence",

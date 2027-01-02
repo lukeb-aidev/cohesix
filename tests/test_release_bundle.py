@@ -1,6 +1,6 @@
 # Author: Lukas Bower
 # Purpose: Verify release selection, publication immutability, Pi payloads and Worker gates.
-# Copyright 2026 Lukas Bower
+# Copyright 2026–2027 Lukas Bower
 
 from __future__ import annotations
 
@@ -85,9 +85,11 @@ def test_release_b_inventory_selects_current_notes_and_excludes_retired_notes() 
         (ROOT / "configs/implementation_surfaces.toml").read_text()
     )
     release = inventory["release"]
-    assert release["version"] == "1.2.1"
-    assert "releases/RELEASE_NOTES-1.2.1.md" in release["support_files"]
+    assert release["version"] == "1.2.2"
+    assert "releases/RELEASE_NOTES-1.2.2.md" in release["support_files"]
     assert "releases/cohesix-debian-publisher-2026.asc" in release["public_documents"]
+    assert "releases/RELEASE_NOTES-1.2.1.md" not in release["support_files"]
+    assert "releases/RELEASE_NOTES-1.2.0.md" not in release["support_files"]
     assert "releases/RELEASE_NOTES-1.1.0-beta.md" not in release["support_files"]
     assert "releases/RELEASE_NOTES-1.0.0-beta.md" not in release["support_files"]
     for contract in (
@@ -105,7 +107,7 @@ def test_release_b_inventory_selects_current_notes_and_excludes_retired_notes() 
         row for row in inventory["tracked_rules"]
         if row["id"] == "release-current-notes"
     )
-    assert current["exact"] == "releases/RELEASE_NOTES-1.2.1.md"
+    assert current["exact"] == "releases/RELEASE_NOTES-1.2.2.md"
 
 
 def test_publication_accepts_current_release_docs_and_refuses_historical_edits(

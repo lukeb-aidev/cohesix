@@ -11,7 +11,7 @@
   "card_path": "/.well-known/agent-card.json",
   "enabled": true,
   "http_path": "/a2a",
-  "provider_graph_sha256": "5965781bf7d04bb640b8bf946178d3c51261a819b3c8a7bcb9050143dc102ed4",
+  "provider_graph_sha256": "efe7bc6570a4b49105aefb6352819b9d833aa788985d94e4d65f6fd534372791",
   "resolved_manifest_sha256": "1834c49a54411def35cf9fc9727cec479d996d4598d082790fa7ee22c90c6aa8",
   "revision": "0.3.0",
   "schema": "cohesix-a2a-catalogue/v1",

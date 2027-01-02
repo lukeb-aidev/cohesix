@@ -1,4 +1,4 @@
-<!-- Copyright 2026 Lukas Bower -->
+<!-- Copyright 2026–2027 Lukas Bower -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Purpose: Help Cohesix readers locate current capabilities, execution boundaries and source-bound evidence. -->
 <!-- Author: Lukas Bower -->
@@ -28,9 +28,17 @@ protocol replies and target admission are distinct from independently verified
 native provider outcomes. See [Host API](HOST_API.md) and the
 [Glossary](GLOSSARY.md) for those terms.
 
+## Maintenance candidate 1.2.2
+
+This candidate updates Raspberry Pi 4 keyboard recovery and dependencies.
+The [keyboard record](audit/M28G_IMPLEMENTATION_RECORD.md#maintenance-122)
+covers the tested RAM image and the physical input check after seven days.
+The operator used the keyboard during that interval. The installed release
+still needs separate verification.
+
 ## Maintenance release 1.2.1
 
-The maintenance candidate selects seL4 17, the GENET connection teardown
+Release 1.2.1 includes seL4 17, the GENET connection teardown
 repair and the updated host dependencies. Its pressure, physical Pi and
 packaged qualification results belong to the 1.2.1 task in the Build Plan.
 

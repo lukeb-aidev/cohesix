@@ -1,6 +1,6 @@
 # Author: Lukas Bower
 # Purpose: Guard M28g protocol-mode evidence, shared job identity and fail-closed latency.
-# Copyright 2026 Lukas Bower
+# Copyright 2026–2027 Lukas Bower
 from __future__ import annotations
 
 import hashlib
@@ -128,7 +128,7 @@ def test_target_binding_preserves_distinct_kvm_and_physical_pi_proof(
         integration.target_binding(pi, SOURCE, "mac-apple-m4-macos27")
 
 
-@pytest.mark.parametrize("version", ["1.2.0", "1.2.1"])
+@pytest.mark.parametrize("version", ["1.2.0", "1.2.1", "1.2.2"])
 def test_integration_preflight_inspects_bundle_against_checked_source(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str,
 ) -> None:

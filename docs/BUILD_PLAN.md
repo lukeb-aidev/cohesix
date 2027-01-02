@@ -14145,6 +14145,7 @@ Inputs: v1.2.1, m26b-usb-122-idle-recovery, m0-usb-122-advisory-refresh, the sec
 Changes:
   - Record the physical observation, the separate post-window input test and the dated owner decisions with their respective limits.
   - Align release metadata, generated catalogues, SDK, NeMo kit, application and installer versions. Preserve older releases.
+  - Replace the yanked Linux GTK dependency in the lockfile and check the native SwarmUI package.
 Commands: scripts/ci/due_diligence_gate.sh --check-exceptions-register docs/audit/findings.csv docs/audit/EXCEPTIONS.md, scripts/check-generated.sh, focused package and installer tests, scripts/release_bundle.sh and scripts/release_qualify.py under TEST_PLAN Conditional G.
 Checks: Preserve the original idle verdict. Bind each claim to the tested source, profile and artifact. Review material changes, validate exact archives, native installers and affected physical behavior, and obtain named owner approval of the assembled packet before promotion.
 Deliverables: AI-assisted evidence review, release source, qualification records and, after approval, the signed packages, portable archives and annotated v1.2.2 tag.

@@ -1,4 +1,4 @@
-<!-- Copyright 2026 Lukas Bower -->
+<!-- Copyright 2026–2027 Lukas Bower -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Purpose: Describe Cohesix Python SDK installation, orchestration playbooks, native Mac release and integration adapters. -->
 <!-- Author: Lukas Bower -->
@@ -19,18 +19,18 @@ venv or pass gateway credentials to the CUDA executor.
 
 ## Install
 
-Use the 1.2.1 wheel from the matching Mac or Linux host bundle with Python
-3.11 or later. Once the 1.2.1 client is available on PyPI, install it with:
+Use the 1.2.2 wheel from the matching Mac or Linux host bundle with Python
+3.11 or later. Once the 1.2.2 client is available on PyPI, install it with:
 
 ```bash
-python3 -m pip install 'cohesix==1.2.1'
+python3 -m pip install 'cohesix==1.2.2'
 ```
 
 For optional host integration adapters or PEFT/LoRA helper package probes:
 
 ```bash
-python3 -m pip install 'cohesix[integrations]==1.2.1'
-python3 -m pip install 'cohesix[ml]==1.2.1'
+python3 -m pip install 'cohesix[integrations]==1.2.2'
+python3 -m pip install 'cohesix[ml]==1.2.2'
 ```
 
 These install the Python client, not the matching native Cohesix host tools,

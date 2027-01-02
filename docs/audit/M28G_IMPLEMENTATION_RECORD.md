@@ -1955,3 +1955,23 @@ from the superseded observation contributes to this result.
 The [six P2 decisions](EXCEPTIONS.md#p2-renewal-2027-01-02) were renewed
 through 31 March 2027. Installed package validation and the overall release
 decision remain open.
+
+### Changes that select package checks
+
+Compared with v1.2.1, the Pi driver and root task change physical keyboard
+behavior. The RAM result above covers that input path. Qualifying the
+distributed SD image separately requires a whole-card readback and first
+boot. Preserve the earlier stall and reconnection results at their original
+build identities.
+
+The host inventory selects 1.2.2 for both native bundles, the Pi archive,
+the Python SDK and the NeMo kit. The gateway advertises the matching A2A
+version. The generated provider catalogues and package metadata change
+together. The update leaves console grammar, the Python API, ticket scopes
+and benchmark workloads unchanged. It makes no new performance claim.
+
+The Linux SwarmUI GTK dependency selects `field-offset` 0.3.8 in place of
+the yanked 0.3.6. The Apple Silicon SwarmUI dependency tree excludes this
+crate. Check Linux packaging and launch on a native host. Check both hosts'
+production TCP paths, wheel contracts, application versions and installer
+readbacks against the exact packages assembled for this release.

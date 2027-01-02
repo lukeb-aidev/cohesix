@@ -72,8 +72,8 @@ metadata. It installs the client, not the native host tools or target runtime;
 use the matching host bundle for those components. The sealed Release A archives
 retain their original bundled wheel.
 
-The maintenance source selects `cohesix==1.2.1` and
-`cohesix-nemo-kit==1.2.1`. The compiler's release inventory selects the two
+The maintenance source selects `cohesix==1.2.2` and
+`cohesix-nemo-kit==1.2.2`. The compiler's release inventory selects the two
 wheels. Use them with the matching native host bundle.
 
 Optional dependency groups are explicit:

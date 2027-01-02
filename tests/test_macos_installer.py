@@ -1,6 +1,6 @@
 # Author: Lukas Bower
 # Purpose: Verify Mac installer staging binds the signed app to its selected release and leaves user state outside the package.
-# Copyright 2026 Lukas Bower
+# Copyright 2026–2027 Lukas Bower
 """Focused staging checks; real signatures and pkg lifecycle require macOS."""
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ def test_stage_refuses_extension_version_drift(tmp_path: Path) -> None:
 
 def test_release_b_app_and_extension_versions_match_selected_candidate() -> None:
     root = Path(__file__).resolve().parents[1]
-    expected = "1.2.1"
+    expected = "1.2.2"
     app = plistlib.loads((root / "packaging/swarmui/Info.plist").read_bytes())
     extension = plistlib.loads((root / (
         "apps/swarmui/native/apple/Sources/SwarmUIIntents/Info.plist"
