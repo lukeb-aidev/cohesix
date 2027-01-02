@@ -1,6 +1,6 @@
 <!-- Author: Lukas Bower -->
 <!-- Purpose: Retain the M28g implementation checkpoint and its distinct source, installer and release proof limits. -->
-<!-- Copyright 2026 Lukas Bower -->
+<!-- Copyright 2026–2027 Lukas Bower -->
 
 # M28g implementation and 1.2.0 release record
 
@@ -1918,3 +1918,40 @@ to earlier candidate `caed3038`. The owner accepted publication with the strict
 fault-phase result unverified on `37593926`. The five factory results retain
 their installation scope. This decision covers the release archives and signed
 installers packaged in `16160da12`.
+
+<a id="maintenance-122"></a>
+## 1.2.2 maintenance qualification
+
+### Pi 4 keyboard check on 2 January 2027
+
+The wired keyboard produced a fresh `PONG` on HDMI after a seven-day
+observation. Lukas Bower confirmed the response, and the Jetson HDMI preview
+showed the new command and reply. The second one-shot diagnostic recorded
+five new bytes at every stage. The backend, accepted, drained and echoed
+counts each went from 21 to 26. Drops, overruns, no replies, recoveries and
+failures remained zero. Enumeration stayed at 10. The keyboard was ready for
+commands on the same RAM boot. The 1.2.1 SD card remained untouched.
+
+The strict idle check **failed**. The operator requested the original end
+time after testing the keyboard. The 2,016 linked five-minute records span
+604,800 seconds starting at 2026-12-26T06:55:29.962503Z. Intervals 1414 and
+1976 contained the exact responses to one and two confirmed `help` commands
+respectively. The four input counts rose from 5 to 21 during the observation.
+The three commands explain 15 of the 16 bytes. The operator recalled a
+possible extra Enter. The recorder cannot establish the remaining key's
+identity. The separate post-window result establishes physical liveness only.
+Earlier injected-stall and unplug tests used separate builds. No elapsed time
+from the superseded observation contributes to this result.
+
+| Retained evidence | Identity |
+| --- | --- |
+| Source | `e08fcefca88b531cb3414e468b7bd07e5340a21b` |
+| Pi RAM image | `8be172db44cb559724790e05e338d09b77583d5713e493e30c5e0824d6d07a53` |
+| Interval file SHA-256 | `f35189481cf04ab0a11a1eb3d56bdf33f4ed8a387cc438862c4dbe4fd59e8039` |
+| First failure SHA-256 | `ac47b85ab340afaf61567c7b59a54026e883accbe9deffa917183be66b2a0269` |
+| Observation manifest SHA-256 | `21b64df254457f64cea2140fef02e617197599101d6e94a9e29d3574a7950c7b` |
+| Physical result manifest SHA-256 | `777d53f19622fdfc465744ad2033fdd7b89c9520d9a82114cba3fba9591b98cd` |
+
+The [six P2 decisions](EXCEPTIONS.md#p2-renewal-2027-01-02) were renewed
+through 31 March 2027. Installed package validation and the overall release
+decision remain open.

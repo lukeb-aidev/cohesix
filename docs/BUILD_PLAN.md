@@ -1,4 +1,4 @@
-<!-- Copyright 2026 Lukas Bower -->
+<!-- Copyright 2026–2027 Lukas Bower -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Purpose: Define Cohesix milestone scope, status, deliverables, and acceptance criteria. -->
 <!-- Author: Lukas Bower -->
@@ -14132,6 +14132,23 @@ delta pass the release-publication bridge, and the named human release owner
 approves the assembled artifact hashes before public promotion. After the tag,
 the PyPI workflow publishes and verifies the 1.2.0 SDK wheel and source
 distribution; record that result separately from release acceptance.
+
+### Maintenance release 1.2.2
+
+**Status:** In Progress. See the [qualification record](audit/M28G_IMPLEMENTATION_RECORD.md#maintenance-122).
+
+```text
+Title/ID: m28g-release-1.2.2-qualification
+Milestone: 28g / Installation, Integrated User Qualification and Release B / m28g-release-1.2.2-qualification
+Goal: Qualify the Pi keyboard recovery patch and dependency updates for 1.2.2.
+Inputs: v1.2.1, m26b-usb-122-idle-recovery, m0-usb-122-advisory-refresh, the security-patched Pi RAM boot, selected native profiles and release inventory.
+Changes:
+  - Record the physical observation, the separate post-window input test and the dated owner decisions with their respective limits.
+  - Align release metadata, generated catalogues, SDK, NeMo kit, application and installer versions. Preserve older releases.
+Commands: scripts/ci/due_diligence_gate.sh --check-exceptions-register docs/audit/findings.csv docs/audit/EXCEPTIONS.md, scripts/check-generated.sh, focused package and installer tests, scripts/release_bundle.sh and scripts/release_qualify.py under TEST_PLAN Conditional G.
+Checks: Preserve the original idle verdict. Bind each claim to the tested source, profile and artifact. Review material changes, validate exact archives, native installers and affected physical behavior, and obtain named owner approval of the assembled packet before promotion.
+Deliverables: AI-assisted evidence review, release source, qualification records and, after approval, the signed packages, portable archives and annotated v1.2.2 tag.
+```
 
 ### Maintenance release 1.2.1
 
